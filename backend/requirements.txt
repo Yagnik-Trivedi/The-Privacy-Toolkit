@@ -1,0 +1,20 @@
+# Flask is our main web server framework
+Flask
+Flask-CORS
+
+# Firebase Admin SDK for user authentication
+firebase-admin
+
+# For Ephemeral Share
+shortuuid
+
+# --- For Steganography & Metadata ---
+
+# Pillow (PIL) is for image processing
+Pillow
+
+# Numpy is for fast image array manipulation
+numpy
+
+# PyCryptodome is for our AES encryption
+pycryptodome
