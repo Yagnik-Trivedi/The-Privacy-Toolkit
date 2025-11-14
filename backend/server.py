@@ -71,22 +71,33 @@ def create_note():
     except sqlite3.Error as e:
         return jsonify({"error": f"Database error: {e}"}), 500
 
+
 @app.route("/api/get-note/<note_id>", methods=['GET'])
 def get_note(note_id):
     try:
         db = get_db()
-        # Use execute to create a cursor
+        
+        # 1. Find the note
         cur = db.execute("SELECT content FROM notes WHERE id = ?", (note_id,))
-        note = cur.fetchone() # This defines 'note'
+        note = cur.fetchone()
+        
         if note:
+            content = note[0]
+            
+            # 2. This is the 1-read logic: Delete it *immediately*
             db.execute("DELETE FROM notes WHERE id = ?", (note_id,))
             db.commit()
-            return jsonify({"content": note[0]}), 200 # This line is now correct
+            
+            # 3. Return the content
+            return jsonify({"content": content}), 200
+        
         else:
+            # The note was not found (or was already read)
             return jsonify({"error": "Note not found or has expired"}), 404
+
     except sqlite3.Error as e:
         return jsonify({"error": f"Database error: {e}"}), 500
-
+    
 # --- STEGANOGRAPHY ENCODER (Tool 2) ---
 @app.route("/api/stega-encode", methods=['POST'])
 @check_auth

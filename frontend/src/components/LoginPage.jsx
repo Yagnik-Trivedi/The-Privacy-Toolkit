@@ -1,6 +1,6 @@
 // src/components/LoginPage.jsx
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
@@ -8,127 +8,144 @@ import {
   signInWithPopup
 } from 'firebase/auth';
 import { auth } from '../firebaseConfig';
-import Modal from './Modal'; // --- Import the Modal ---
+import { toast } from 'react-hot-toast';
+import '../ToolPage.css'; // Import shared styles
 
-const LoginPage = ({ onLoginSuccess }) => {
+// 1. IMPORT SPLITTEXT FOR THE HEADING
+import SplitText from './animations/SplitText';
+
+const LoginPage = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  
-  // --- Renamed 'error' to 'modalMessage' ---
-  const [modalMessage, setModalMessage] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
+  const navigate = useNavigate();
 
   const handleLogin = async (e) => {
     e.preventDefault();
-    setModalMessage('');
     if (!email || !password) {
-      setModalMessage('Please enter both email and password.');
+      toast.error('Please enter both email and password.');
       return;
     }
+    setIsLoading(true);
     try {
       await signInWithEmailAndPassword(auth, email, password);
-      onLoginSuccess();
+      toast.success('Login successful!');
+      navigate('/dashboard'); 
     } catch (err) {
       console.error("Login Error:", err.code, err.message);
-      if (err.code === 'auth/invalid-credential') {
-        setModalMessage('Incorrect email or password. Please try again.');
-      } else if (err.code === 'auth/invalid-email') {
-        setModalMessage('Please enter a valid email address.');
-      } else {
-        setModalMessage('Login Failed. Please try again later.');
-      }
+      toast.error(err.message); 
+    } finally {
+      setIsLoading(false);
     }
   };
 
   const handleSignUp = async (e) => {
     e.preventDefault();
-    setModalMessage('');
     if (!email || !password) {
-      setModalMessage('Please enter both email and password.');
+      toast.error('Please enter both email and password.');
       return;
     }
+    setIsLoading(true);
     try {
       await createUserWithEmailAndPassword(auth, email, password);
-      // Show a success message before redirecting
-      setModalMessage('Sign up successful! You are now logged in.');
-      // We can add a small delay or let the user click OK
-      setTimeout(onLoginSuccess, 2000); // Redirect after 2 seconds
+      toast.success('Sign up successful! Welcome.');
+      navigate('/dashboard'); 
     } catch (err) {
       console.error("Sign Up Error:", err.code, err.message);
       if (err.code === 'auth/email-already-in-use') {
-        setModalMessage('This email is already registered. Please try logging in.');
+        toast.error('This email is already registered. Please log in.');
       } else if (err.code === 'auth/weak-password') {
-        setModalMessage('Password is too weak. Must be at least 6 characters.');
-      } else if (err.code === 'auth/invalid-email') {
-        setModalMessage('Please enter a valid email address.');
+        toast.error('Password is too weak. Must be at least 6 characters.');
       } else {
-        setModalMessage('Sign Up Failed. Please try again later.');
+        toast.error(err.message);
       }
+    } finally {
+      setIsLoading(false);
     }
   };
 
   const handleGoogleSignIn = async () => {
-    setModalMessage('');
     const provider = new GoogleAuthProvider();
+    setIsLoading(true);
     try {
       await signInWithPopup(auth, provider);
-      onLoginSuccess();
+      toast.success('Google Sign-In successful!');
+      navigate('/dashboard'); 
     } catch (err) {
       console.error("Google Sign-In Error:", err.code, err.message);
-      if (err.code === 'auth/popup-closed-by-user') {
-        setModalMessage('Google Sign-In cancelled.');
-      } else {
-        setModalMessage('Google Sign-In Failed. Please try again.');
+      if (err.code !== 'auth/popup-closed-by-user') {
+        toast.error('Google Sign-In Failed. Please try again.');
       }
+    } finally {
+      setIsLoading(false);
     }
   };
 
+  // 2. USE THE NEW LAYOUT
   return (
-    <> {/* --- Use a Fragment to render modal outside the container --- */}
-      <div className="auth-container">
-        <h1>Login or Sign Up</h1>
+    <div className="tool-container" style={{ maxWidth: '500px' }}>
+      
+      <SplitText
+        text="Login or Sign Up"
+        tag="h2"
+        splitType="chars"
+        className="page-title"
+        textAlign="center"
+        delay={50}
+        from={{ opacity: 0, y: 20 }}
+        to={{ opacity: 1, y: 0 }}
+        ease="power3.out"
+      />
+      
+      <form className="tool-form" onSubmit={handleLogin} style={{width: '100%'}}>
         
-        <form className="auth-form" onSubmit={handleLogin}>
+        <div className="form-group" style={{width: '90%'}}>
           <input
             type="email"
             placeholder="Email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
+            disabled={isLoading}
+            style={{width: '100%'}}
           />
+        </div>
+        
+        <div className="form-group" style={{width: '90%'}}>
           <input
             type="password"
             placeholder="Password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
+            disabled={isLoading}
+            style={{width: '100%'}}
           />
-          
-          {/* --- Removed the inline <p> error message --- */}
-          
-          <div className="auth-buttons">
-            <button type="submit">Login</button>
-            <button type="button" onClick={handleSignUp}>Sign Up</button>
-          </div>
-        </form>
+        </div>
         
-        <hr style={{ width: '100%', margin: '2em 0' }} />
-        
-        <button onClick={handleGoogleSignIn} style={{ width: '300px' }}>
-          Sign In with Google
-        </button>
+        <div className="auth-buttons-row">
+          <button type="submit" disabled={isLoading}>
+            {isLoading ? '...' : 'Login'}
+          </button>
+          <button type="button" onClick={handleSignUp} disabled={isLoading}>
+            {isLoading ? '...' : 'Sign Up'}
+          </button>
+        </div>
+      </form>
+      
+      <hr className="auth-divider" />
+      
+      <button 
+        onClick={handleGoogleSignIn} 
+        disabled={isLoading}
+        className="google-button" // Use our new CSS class
+      >
+        {isLoading ? '...' : 'Sign In with Google'}
+      </button>
 
-        <br />
-        <Link to="/">
-          <button>Back to Home</button>
-        </Link>
-      </div>
-
-      {/* --- Render the modal if there's a message --- */}
-      {modalMessage && (
-        <Modal 
-          message={modalMessage} 
-          onClose={() => setModalMessage('')} 
-        />
-      )}
-    </>
+      <Link to="/" className="back-link" style={{ marginTop: '2em' }}>
+        &larr; Back to Home
+      </Link>
+      
+    </div>
   );
 };
 

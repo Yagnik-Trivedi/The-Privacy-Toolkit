@@ -3,119 +3,148 @@ import React, { useState, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import '../ToolPage.css';
 import api from '../api';
-import Modal from './Modal';
+import { toast } from 'react-hot-toast';
+
+// Import our custom components
 import { convertToPng } from '../utils/converter';
 import LoadingOverlay from './LoadingOverlay';
+import ToolNavigation from './ToolNavigation';
+import SplitText from './animations/SplitText';
 
 const StegaEncodePage = () => {
   const [file, setFile] = useState(null);
   const [message, setMessage] = useState('');
   const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const [modalMessage, setModalMessage] = useState('');
-  const [isDragging, setIsDragging] = useState(false); // <-- For drag styling
-  const [fileName, setFileName] = useState('Drop image here or click to choose'); // <-- New state for filename
-  const [loadingMessage, setLoadingMessage] = useState(''); // <-- ADD THIS LINE
+  const [isDragging, setIsDragging] = useState(false);
+  const [fileName, setFileName] = useState('Drop image here or click to choose');
+  const [loadingMessage, setLoadingMessage] = useState('');
 
   const fileInputRef = useRef();
 
-  // --- NEW: Handlers for drag-and-drop ---
+  // --- Drag and Drop Handlers (Standard) ---
   const handleDragOver = (e) => {
     e.preventDefault();
     setIsDragging(true);
   };
-
   const handleDragLeave = (e) => {
     e.preventDefault();
     setIsDragging(false);
   };
-
   const handleDrop = (e) => {
     e.preventDefault();
     setIsDragging(false);
     const droppedFile = e.dataTransfer.files[0];
     if (droppedFile) {
       setFile(droppedFile);
-      setFileName(droppedFile.name); // <-- Update filename
+      setFileName(droppedFile.name);
     }
   };
-
-  // --- UPDATED: Handles both click-to-choose and drop ---
   const handleFileChange = (e) => {
     const selectedFile = e.target.files[0];
     if (selectedFile) {
       setFile(selectedFile);
-      setFileName(selectedFile.name); // <-- Update filename
+      setFileName(selectedFile.name);
     }
   };
-
-  // --- NEW: Triggers hidden input when dropzone is clicked ---
   const handleDropZoneClick = () => {
     fileInputRef.current.click();
   };
   
-  // --- Form submission logic (no changes) ---
   const handleSubmit = async (e) => {
     e.preventDefault();
+    
     if (!file || !message || !password) {
-      setModalMessage('Please fill in all fields and select a file.');
+      toast.error('Please fill in all fields and select a file.');
       return;
     }
     setLoadingMessage('Encoding secret message...');
     setIsLoading(true);
-    setModalMessage('');
+    
     try {
+      // 1. Client-side conversion to PNG (Bug Fix)
       const pngBlob = await convertToPng(file);
       const formData = new FormData();
       formData.append('file', pngBlob, 'image.png');
       formData.append('message', message);
       formData.append('password', password);
+      
       const response = await api.post('/stega-encode', formData, {
         headers: { 'Content-Type': 'multipart/form-data' },
         responseType: 'blob',
       });
+      
+      // 2. Prepare Download Payload
+      const originalFileName = file.name.split('.').slice(0, -1).join('.');
+      
+      // --- FILE DOWNLOAD EXECUTION ---
       const url = window.URL.createObjectURL(new Blob([response.data]));
       const link = document.createElement('a');
       link.href = url;
-      const originalFileName = file.name.split('.').slice(0, -1).join('.');
       link.setAttribute('download', `encoded_${originalFileName}.png`);
+      
       document.body.appendChild(link);
       link.click();
-      link.parentNode.removeChild(link);
-      window.URL.revokeObjectURL(url);
-      setModalMessage('Success! Your encoded image has been downloaded.');
-      setIsLoading(false);
+
+      // --- 3. SYNCHRONOUS CLEANUP with Safety Wrapper ---
+      try {
+        link.parentNode.removeChild(link);
+        window.URL.revokeObjectURL(url);
+      } catch (cleanupError) {
+        // We log the error but proceed, ensuring the loader hides.
+        console.warn("Download link cleanup failed:", cleanupError);
+      }
+      // --- END SAFETY WRAPPER ---
+
+      toast.success('Success! Your encoded image has been downloaded.');
+      
+      // 4. Final Cleanup (Form reset)
       setFile(null);
       setMessage('');
       setPassword('');
-      setFileName('Drop image here or click to choose'); // <-- Reset filename
+      setFileName('Drop image here or click to choose');
       fileInputRef.current.value = null;
+
+      setIsLoading(false); // <-- HIDE LOADER LAST (Success path)
+
     } catch (err) {
       console.error('Encoding Error:', err);
-      setIsLoading(false);
+      let errorMsg = 'An unknown error occurred. Please try again.';
+      
       if (err.response && err.response.data) {
-        if (err.response.data.type === 'application/json') {
-          try {
-            const errText = await err.response.data.text();
-            const errJson = JSON.parse(errText);
-            setModalMessage(errJson.error || 'An unknown server error occurred.');
-          } catch (e) {
-            setModalMessage('Failed to parse error response from server.');
+        try {
+          const errText = await err.response.data.text();
+          const errJson = JSON.parse(errText);
+          if (errJson.error) {
+            errorMsg = errJson.error;
           }
-        } else {
-           setModalMessage('An unknown error occurred. The server may be down.');
+        } catch (e) {
+          errorMsg = 'Could not process the request.';
         }
-      } else {
-        setModalMessage('An unknown error occurred. Please try again.');
       }
+      toast.error(errorMsg);
+
+      setIsLoading(false); // <-- HIDE LOADER LAST (Error path)
     }
   };
 
   return (
     <>
       {isLoading && <LoadingOverlay message={loadingMessage} />}
+      <ToolNavigation />
+      
       <div className="tool-container">
-        <h2>Steganography (Encoder)</h2>
+        <SplitText
+          text="Steganography (Encoder)"
+          tag="h2"
+          splitType="chars"
+          className="page-title"
+          textAlign="center"
+          delay={50}
+          from={{ opacity: 0, y: 20 }}
+          to={{ opacity: 1, y: 0 }}
+          ease="power3.out"
+        />
         <p>Hide a secret, password-protected message inside an image.</p>
         
         <form onSubmit={handleSubmit} style={{ width: '100%' }}>
@@ -146,7 +175,7 @@ const StegaEncodePage = () => {
             style={{ width: '90%', marginBottom: '1em' }}
           />
 
-          {/* --- THIS IS THE NEW DROPZONE --- */}
+          {/* --- THIS IS THE DROPZONE UI --- */}
           <div 
             className={`file-drop-zone ${isDragging ? 'drag-over' : ''}`}
             onClick={handleDropZoneClick}
@@ -158,14 +187,13 @@ const StegaEncodePage = () => {
             <p>Accepts: JPG, PNG, WEBP, etc.</p>
           </div>
           
-          {/* --- THIS INPUT IS NOW HIDDEN --- */}
           <input 
             type="file"
             onChange={handleFileChange}
             ref={fileInputRef}
             accept="image/*"
             disabled={isLoading}
-            className="file-input-hidden" // <-- New class
+            className="file-input-hidden"
           />
           
           <button 
@@ -180,13 +208,6 @@ const StegaEncodePage = () => {
 
         <Link to="/dashboard" className="back-link">&larr; Back to Dashboard</Link>
       </div>
-
-      {modalMessage && (
-        <Modal 
-          message={modalMessage} 
-          onClose={() => setModalMessage('')} 
-        />
-      )}
     </>
   );
 };

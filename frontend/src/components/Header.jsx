@@ -1,16 +1,33 @@
 // src/components/Header.jsx
 import React from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { auth } from '../firebaseConfig';
-import { signOut } from 'firebase/auth';
 
 const Header = () => {
-  const handleLogout = () => {
-    signOut(auth).catch((err) => console.error("Logout failed:", err));
+  const navigate = useNavigate();
+
+  const handleLogout = async () => {
+    try {
+      await auth.signOut();
+      navigate('/login'); // Redirect to login on logout
+    } catch (error) {
+      console.error("Logout failed:", error);
+    }
   };
 
   return (
-    <header style={{ width: '100%', padding: '1em', background: '#333' }}>
-      <button onClick={handleLogout}>Logout</button>
+    <header className="main-header">
+      
+      {/* 1. This is your new logo/title */}
+      <Link to="/dashboard" className="header-logo-link">
+         <span>The Privacy Toolkit</span>
+      </Link>
+      
+      {/* 2. This is your existing button */}
+      <button onClick={handleLogout} className="logout-button">
+        Logout
+      </button>
+      
     </header>
   );
 };

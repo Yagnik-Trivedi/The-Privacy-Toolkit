@@ -284,3 +284,105 @@
   align-items: center;
   width: 100%;
 }
+
+/* --- Landing Page Feature Cards --- */
+.feature-cards-container {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2em;
+  padding: 2em 0;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.feature-card-link {
+  text-decoration: none; /* Remove underline from the link */
+  color: inherit; /* Inherit text color */
+  width: 300px;
+  /* This will make the card inside fill the link */
+  display: block; 
+}
+
+/* Style the content INSIDE the spotlight card */
+.feature-card-content h3 {
+  margin-top: 0;
+  color: #00ff41; /* Matrix Green */
+  font-size: 1.5em;
+  border-bottom: 1px solid #555;
+  padding-bottom: 0.5em;
+}
+
+.feature-card-content p {
+  color: #bbb;
+  font-size: 0.95em;
+  line-height: 1.5;
+}
+
+/* --- Login Page Styles --- */
+.auth-buttons-row {
+  display: flex;
+  gap: 1em;
+  width: 90%;
+  margin-top: 1.5em;
+}
+
+.auth-buttons-row button {
+  width: 50%; /* Makes Login/Sign Up buttons 50/50 split */
+  margin: 0;
+}
+
+.google-button {
+  width: 90%;
+  background-color: #4285F4; /* Google's blue */
+  border: none;
+  transition: background-color 0.2s;
+}
+
+.google-button:hover {
+  background-color: #357ae8;
+}
+
+.auth-divider {
+  width: 90%;
+  margin: 2em 0;
+  border: none;
+  border-top: 1px solid #444;
+}
+
+/* --- Inter-Tool Navigation Styles --- */
+.tool-navigation {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto 2em auto; /* Sits above the tool container */
+  background-color: #1a1a1a;
+  border: 1px solid #333;
+  border-radius: 10px;
+  padding: 0.5em;
+  
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap; /* Allow buttons to wrap on small screens */
+  gap: 0.5em;
+}
+
+.tool-nav-link {
+  text-decoration: none;
+  color: #aaa;
+  font-weight: bold;
+  padding: 0.75em 1.25em;
+  border-radius: 7px;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.tool-nav-link:hover {
+  background-color: #2a2a2a;
+  color: #fff;
+}
+
+/* This is the style for the *active* tool */
+.tool-nav-link.active {
+  background-color: #00ff41; /* Matrix Green */
+  color: #060010; /* Dark background */
+  box-shadow: 0 0 10px rgba(0, 255, 65, 0.5);
+}
