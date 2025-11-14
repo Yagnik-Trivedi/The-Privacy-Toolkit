@@ -61,6 +61,7 @@ const StegaEncodePage = () => {
       setModalMessage('Please fill in all fields and select a file.');
       return;
     }
+    setLoadingMessage('Encoding secret message...');
     setIsLoading(true);
     setModalMessage('');
     try {
@@ -112,6 +113,7 @@ const StegaEncodePage = () => {
 
   return (
     <>
+      {isLoading && <LoadingOverlay message={loadingMessage} />}
       <div className="tool-container">
         <h2>Steganography (Encoder)</h2>
         <p>Hide a secret, password-protected message inside an image.</p>

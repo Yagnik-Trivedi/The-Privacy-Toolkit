@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import '../ToolPage.css'; // Import the shared styles
 import api from '../api'; // Import our axios helper
 import Modal from './Modal'; // Import the Modal
+import LoadingOverlay from './LoadingOverlay';
 
 const MetadataRemovePage = () => {
   const [file, setFile] = useState(null);
@@ -11,7 +12,7 @@ const MetadataRemovePage = () => {
   const [modalMessage, setModalMessage] = useState('');
   const [isDragging, setIsDragging] = useState(false);
   const [fileName, setFileName] = useState('Drop image here or click to choose');
-
+  const [loadingMessage, setLoadingMessage] = useState('');
   const fileInputRef = useRef();
 
   // --- Drag and Drop Handlers ---
@@ -50,6 +51,7 @@ const MetadataRemovePage = () => {
       setModalMessage('Please select a file to scrub.');
       return;
     }
+    setLoadingMessage('Scrubbing image data...');
     setIsLoading(true);
     setModalMessage('');
 
@@ -131,6 +133,7 @@ const MetadataRemovePage = () => {
 
   return (
     <>
+      {isLoading && <LoadingOverlay message={loadingMessage} />}
       <div className="tool-container">
         <h2>Metadata Remover</h2>
         <p>Strip all EXIF metadata from an image for privacy.</p>

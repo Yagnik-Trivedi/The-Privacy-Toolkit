@@ -1,0 +1,55 @@
+# --- Python / Backend ---
+
+# Virtual Environments
+/myenv
+/venv
+/lib
+/Scripts
+/Include
+*.local
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Database
+*.db
+notes.db
+
+# Secrets (VERY IMPORTANT)
+firebase-admin-sdk.json
+*.env
+
+# --- Node / Frontend ---
+
+# Node modules
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Build output
+dist/
+
+# Logs
+*.log
+
+# Local environment variables
+.env.local
+.env.*.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# --- OS / IDE Files ---
+
+# macOS
+.DS_Store
+
+# Windows
+Thumbs.db
+desktop.ini
+
+# VS Code
+.vscode/

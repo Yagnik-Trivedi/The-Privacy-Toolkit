@@ -4,20 +4,21 @@ import { Link } from 'react-router-dom';
 import '../ToolPage.css'; // Import the shared styles
 import api from '../api'; // Import our axios helper
 import Modal from './Modal'; // Import the Modal
+import LoadingOverlay from './LoadingOverlay';
 
 const SharePage = () => {
   const [content, setContent] = useState('');
   const [generatedLink, setGeneratedLink] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [modalMessage, setModalMessage] = useState('');
-
+  const [loadingMessage, setLoadingMessage] = useState('');
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!content.trim()) {
       setModalMessage('Please enter a note to share.');
       return;
     }
-
+    setLoadingMessage('Creating secure link...');
     setIsLoading(true);
     setModalMessage('');
     setGeneratedLink('');
@@ -54,6 +55,7 @@ const SharePage = () => {
 
   return (
     <>
+      {isLoading && <LoadingOverlay message={loadingMessage} />}
       <div className="tool-container">
         <h2>Ephemeral Share</h2>
         <p>Create a secret, one-time-use note that self-destructs after being read.</p>

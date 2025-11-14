@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import '../ToolPage.css'; // Import the shared styles
 import api from '../api'; // Import our axios helper
 import Modal from './Modal'; // Import the Modal
+import LoadingOverlay from './LoadingOverlay';
 
 const MetadataViewPage = () => {
   const [file, setFile] = useState(null);
@@ -12,7 +13,7 @@ const MetadataViewPage = () => {
   const [modalMessage, setModalMessage] = useState('');
   const [isDragging, setIsDragging] = useState(false);
   const [fileName, setFileName] = useState('Drop image here or click to choose');
-
+  const [loadingMessage, setLoadingMessage] = useState('');
   const fileInputRef = useRef();
 
   // --- Drag and Drop Handlers ---
@@ -53,6 +54,7 @@ const MetadataViewPage = () => {
       setModalMessage('Please select a file to view its metadata.');
       return;
     }
+    setLoadingMessage('Analyzing metadata...');
     setIsLoading(true);
     setModalMessage('');
     setMetadata(null);
@@ -95,6 +97,7 @@ const MetadataViewPage = () => {
 
   return (
     <>
+      {isLoading && <LoadingOverlay message={loadingMessage} />}
       <div className="tool-container">
         <h2>Metadata Viewer</h2>
         <p>Read and display all hidden EXIF data from an image.</p>

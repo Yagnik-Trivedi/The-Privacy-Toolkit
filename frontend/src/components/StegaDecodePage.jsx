@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import '../ToolPage.css';
 import api from '../api';
 import Modal from './Modal';
+import LoadingOverlay from './LoadingOverlay';
 
 const StegaDecodePage = () => {
   const [file, setFile] = useState(null);
@@ -13,7 +14,7 @@ const StegaDecodePage = () => {
   const [modalMessage, setModalMessage] = useState('');
   const [isDragging, setIsDragging] = useState(false); // <-- For drag styling
   const [fileName, setFileName] = useState('Drop encoded image here or click to choose'); // <-- New state
-
+  const [loadingMessage, setLoadingMessage] = useState('');
   const fileInputRef = useRef();
 
   // --- NEW: Handlers for drag-and-drop ---
@@ -60,6 +61,7 @@ const StegaDecodePage = () => {
       setModalMessage('Please select a file and enter the password.');
       return;
     }
+    setLoadingMessage('Decrypting secret message...');
     setIsLoading(true);
     setModalMessage('');
     setDecodedMessage('');
@@ -90,6 +92,7 @@ const StegaDecodePage = () => {
 
   return (
     <>
+      {isLoading && <LoadingOverlay message={loadingMessage} />}
       <div className="tool-container">
         <h2>Steganography (Decoder)</h2>
         <p>Extract a password-protected message from an image.</p>
