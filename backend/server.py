@@ -17,17 +17,45 @@ from utils import (
     meta_remove
 )
 
-# --- APP INITIALIZATION ---
-app = Flask(__name__)
-
 # --- CONFIGURATION ---
-CORS(app, resources={r"/api/*": {"origins": "http://localhost:5173"}})
-cred = credentials.Certificate('firebase-admin-sdk.json')
-firebase_admin.initialize_app(cred)
+app = Flask(__name__)
+# Allow frontend access from Netlify and local development port
+CORS(app, resources={r"/api/*": {"origins": ["http://localhost:5173", "https://*.netlify.app"]}})
+
+# Define the database name
 DB_NAME = 'notes.db'
+
+# --- FIREBASE ADMIN SDK INITIALIZATION (Render-Ready) ---
+try:
+    # 1. Read the JSON string from the environment variable (Render)
+    admin_key_json = os.environ.get('FIREBASE_ADMIN_KEY')
+    
+    if admin_key_json:
+        # 2. Parse the JSON string into a Python dictionary
+        admin_key_dict = json.loads(admin_key_json)
+        
+        # 3. CRITICAL FIX: Ensure the multiline private key is correctly formatted
+        # Render often escapes newlines, which breaks the certificate reading.
+        admin_key_dict['private_key'] = admin_key_dict['private_key'].replace('\\n', '\n')
+        
+        # 4. Use the dictionary to initialize the credentials
+        cred = credentials.Certificate(admin_key_dict)
+        firebase_admin.initialize_app(cred)
+        print("Firebase Admin SDK initialized from environment variable.")
+    else:
+        # Fallback for local testing (using the local file)
+        print("Warning: FIREBASE_ADMIN_KEY environment variable not found. Using local file.")
+        cred = credentials.Certificate('firebase-admin-sdk.json')
+        firebase_admin.initialize_app(cred)
+
+except Exception as e:
+    print(f"FATAL ERROR: Failed to initialize Firebase Admin SDK. {e}")
+    # Render will crash here if the key is invalid or not set
+    raise
 
 # --- DATABASE HELPERS ---
 def get_db():
+    # Use Flask's 'g' context to ensure one connection per request thread
     db = getattr(g, '_database', None)
     if db is None:
         db = g._database = sqlite3.connect(DB_NAME)
@@ -48,77 +76,80 @@ def check_auth(f):
             return jsonify({"error": "Unauthorized"}), 401
         id_token = auth_header.split('Bearer ').pop()
         try:
+            # Verify the Firebase ID Token
             decoded_token = auth.verify_id_token(id_token)
-            g.user_id = decoded_token['uid']
+            g.user_id = decoded_token['uid'] # Set user ID in global context
         except Exception:
             return jsonify({"error": "Invalid token"}), 401
         return f(*args, **kwargs)
     return decorated_function
 
 # --- EPHEMERAL SHARE ROUTES (Tool 1) ---
+
 @app.route("/api/create-note", methods=['POST'])
+# NOTE: This route is NOT protected; it receives public traffic to create a public link
 def create_note():
     data = request.json
-    if 'content' not in data or not data['content']:
+    # Basic check for valid content
+    if not data or 'content' not in data or not data['content']:
         return jsonify({"error": "No content provided"}), 400
+        
     note_id = shortuuid.uuid()
     try:
         db = get_db()
-        # Use execute and commit
+        # Insert the new note into the 'notes' table
         db.execute("INSERT INTO notes (id, content) VALUES (?, ?)", (note_id, data['content']))
         db.commit()
         return jsonify({"note_id": note_id}), 201
     except sqlite3.Error as e:
         return jsonify({"error": f"Database error: {e}"}), 500
 
-
 @app.route("/api/get-note/<note_id>", methods=['GET'])
+# NOTE: This route is NOT protected; it must be publicly accessible to view the note
 def get_note(note_id):
     try:
         db = get_db()
         
-        # 1. Find the note
+        # 1. Select the content of the note
         cur = db.execute("SELECT content FROM notes WHERE id = ?", (note_id,))
         note = cur.fetchone()
         
         if note:
             content = note[0]
             
-            # 2. This is the 1-read logic: Delete it *immediately*
+            # 2. Ephemeral Logic: Delete the note immediately after the first read
             db.execute("DELETE FROM notes WHERE id = ?", (note_id,))
             db.commit()
             
             # 3. Return the content
             return jsonify({"content": content}), 200
-        
         else:
-            # The note was not found (or was already read)
+            # 4. Note not found (or was already read and deleted)
             return jsonify({"error": "Note not found or has expired"}), 404
-
+            
     except sqlite3.Error as e:
         return jsonify({"error": f"Database error: {e}"}), 500
-    
+
 # --- STEGANOGRAPHY ENCODER (Tool 2) ---
 @app.route("/api/stega-encode", methods=['POST'])
 @check_auth
 def handle_stega_encode():
-    # --- THIS IS THE MISSING CODE ---
     if 'file' not in request.files or 'message' not in request.form or 'password' not in request.form:
         return jsonify({"error": "Missing file, message, or password"}), 400
 
     file = request.files['file']
     message = request.form['message']
     password = request.form['password']
-    # -----------------------------------
     
+    # stega_encode returns a PIL Image object
     img, status_msg = stega_encode(file.stream, message, password)
     
     if img is None:
         return jsonify({"error": status_msg}), 400
     
-    # --- THIS IS THE PNG FIX ---
+    # Save the PIL object to a memory buffer and force PNG (lossless) format
     out_memory_file = io.BytesIO()
-    img.save(out_memory_file, format='PNG') # Force PNG format
+    img.save(out_memory_file, format='PNG') 
     out_memory_file.seek(0)
     
     original_filename = os.path.splitext(file.filename)[0]
@@ -134,13 +165,11 @@ def handle_stega_encode():
 @app.route("/api/stega-decode", methods=['POST'])
 @check_auth
 def handle_stega_decode():
-    # --- THIS IS THE MISSING CODE (for this function) ---
     if 'file' not in request.files or 'password' not in request.form:
         return jsonify({"error": "Missing file or password"}), 400
         
     file = request.files['file']
     password = request.form['password']
-    # -----------------------------------
     
     message, status_msg = stega_decode(file.stream, password)
     
@@ -157,6 +186,7 @@ def handle_view_metadata():
         return jsonify({"error": "No file part"}), 400
         
     file = request.files['file']
+    # meta_view returns filtered metadata dictionary
     metadata, status_msg = meta_view(file.stream)
     
     if metadata is None:
@@ -175,18 +205,26 @@ def handle_remove_metadata():
     img, status_msg = meta_remove(file.stream)
     
     if img is None:
+        # Returns success message if no metadata was found
         return jsonify({"message": status_msg}), 200
     
     out_memory_file = io.BytesIO()
+    
+    # Determine original file format to maintain consistency
     img_format = file.content_type.split('/')[-1].upper()
+    
+    # PIL specific logic to handle indexed transparency for PNGs
     if img.mode == 'P' and img_format == 'PNG':
         img.save(out_memory_file, format='PNG', transparency=img.info.get('transparency'))
     else:
+        # Save in original format
         img.save(out_memory_file, format=img_format)
+        
     out_memory_file.seek(0)
     
     return send_file(out_memory_file, mimetype=file.content_type, as_attachment=True, download_name=f"scrubbed_{file.filename}")
 
 # --- MAIN RUNNER ---
+# NOTE: Render will use the Gunicorn Start Command, not this runner
 if __name__ == '__main__':
     app.run(debug=True, port=5000)
