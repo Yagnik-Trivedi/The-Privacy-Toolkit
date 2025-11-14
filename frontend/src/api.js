@@ -4,7 +4,9 @@ import { auth } from './firebaseConfig';
 
 // 1. Create a base axios instance
 const api = axios.create({
-  baseURL: 'http://127.0.0.1:5000/api', // Our Flask backend URL
+  // --- UPDATED BASEURL ---
+  // This must be your public ngrok URL to allow the live Netlify site to connect.
+  baseURL: 'https://vainglorious-jonie-lichenid.ngrok-free.app/api', 
 });
 
 // 2. This is an "interceptor" - a function that runs
