@@ -18,3 +18,5 @@ numpy
 
 # PyCryptodome is for our AES encryption
 pycryptodome
+
+gunicorn
