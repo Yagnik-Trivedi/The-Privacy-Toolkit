@@ -2,7 +2,7 @@
 import React, { useState, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import '../ToolPage.css';
-import api from '../api';
+import {api} from '../api';
 import { toast } from 'react-hot-toast';
 
 // Import our custom components

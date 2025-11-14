@@ -2,7 +2,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import '../ToolPage.css';
-import api from '../api';
+import {api} from '../api';
 import { toast } from 'react-hot-toast';
 import LoadingOverlay from './LoadingOverlay';
 import ToolNavigation from './ToolNavigation';
