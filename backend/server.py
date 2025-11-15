@@ -8,6 +8,7 @@ from firebase_admin import credentials, auth
 from flask import Flask, jsonify, request, send_file, g
 from flask_cors import CORS
 from functools import wraps
+from werkzeug.exceptions import RequestEntityTooLarge # Needed for 413 error handling
 
 # --- LOCAL IMPORTS ---
 from utils import (
@@ -22,12 +23,17 @@ app = Flask(__name__)
 # Allow frontend access from Netlify and local development port
 CORS(app, resources={r"/api/*": {"origins": [
     "http://localhost:5173", 
-    "https://the-privacy-toolkit.onrender.com", # <-- RENDER DOMAIN
-    "https://resplendent-treacle-bf0e0c.netlify.app" # <-- NETLIFY DOMAIN
+    "https://the-privacy-toolkit.onrender.com",
+    "https://resplendent-treacle-bf0e0c.netlify.app"
 ]}})
 
 # Define the database name
 DB_NAME = 'notes.db'
+
+# === NEW: FILE SIZE LIMIT FIX (2 MB) ===
+# Set the total allowed payload to 2 MB (2 * 1024 * 1024 bytes)
+# This prevents the NumPy memory crash on Render Free Tier.
+app.config['MAX_CONTENT_LENGTH'] = 2 * 1024 * 1024
 
 # --- FIREBASE ADMIN SDK INITIALIZATION (Render-Ready) ---
 try:
@@ -39,7 +45,6 @@ try:
         admin_key_dict = json.loads(admin_key_json)
         
         # 3. CRITICAL FIX: Ensure the multiline private key is correctly formatted
-        # Render often escapes newlines, which breaks the certificate reading.
         admin_key_dict['private_key'] = admin_key_dict['private_key'].replace('\\n', '\n')
         
         # 4. Use the dictionary to initialize the credentials
@@ -54,7 +59,6 @@ try:
 
 except Exception as e:
     print(f"FATAL ERROR: Failed to initialize Firebase Admin SDK. {e}")
-    # Render will crash here if the key is invalid or not set
     raise
 
 # --- DATABASE HELPERS ---
@@ -87,6 +91,17 @@ def check_auth(f):
             return jsonify({"error": "Invalid token"}), 401
         return f(*args, **kwargs)
     return decorated_function
+
+# --- NEW: REQUEST ENTITY TOO LARGE ERROR HANDLER (Catches 2MB limit overflow) ---
+
+@app.errorhandler(413)
+def request_entity_too_large(error):
+    """Handles the 413 error when MAX_CONTENT_LENGTH (2 MB) is exceeded."""
+    return jsonify({
+        "error": "File Too Large. Please upload an image under 2 MB.",
+        "status": 413
+    }), 413
+
 
 # --- EPHEMERAL SHARE ROUTES (Tool 1) ---
 
@@ -145,7 +160,18 @@ def handle_stega_encode():
     message = request.form['message']
     password = request.form['password']
     
-    # stega_encode returns a PIL Image object
+    # === NEW: MESSAGE LENGTH LIMIT FIX (60 words max) ===
+    # Using 7 characters per word for a safe approximation of 60 words (420 chars)
+    MAX_MESSAGE_CHARS = 60 * 7
+    
+    if len(message) > MAX_MESSAGE_CHARS:
+        return jsonify({
+            "error": "Message too long. Maximum allowed is 60 words.",
+            "status": 400
+        }), 400
+    # =======================================================
+    
+    # stega_encode returns a PIL Image object (using fast NumPy code)
     img, status_msg = stega_encode(file.stream, message, password)
     
     if img is None:
@@ -217,11 +243,15 @@ def handle_remove_metadata():
     # Determine original file format to maintain consistency
     img_format = file.content_type.split('/')[-1].upper()
     
+    # CRITICAL FIX: Use a default format if content_type is missing or odd.
+    if img_format not in ['PNG', 'JPEG', 'JPG', 'WEBP', 'GIF']:
+        img_format = 'PNG' # Default to PNG as it is the safest lossless option
+
     # PIL specific logic to handle indexed transparency for PNGs
     if img.mode == 'P' and img_format == 'PNG':
         img.save(out_memory_file, format='PNG', transparency=img.info.get('transparency'))
     else:
-        # Save in original format
+        # Save in the determined format
         img.save(out_memory_file, format=img_format)
         
     out_memory_file.seek(0)

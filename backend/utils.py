@@ -1,13 +1,13 @@
 import os
 import struct
 from PIL import Image, ExifTags
-import numpy as np
+import numpy as np # RESTORED
 import hashlib
 from Crypto.Cipher import AES
 from Crypto.Random import get_random_bytes
 import io
 
-# --- 1. CRYPTOGRAPHY HELPERS (No changes) ---
+# --- 1. CRYPTOGRAPHY HELPERS ---
 
 def encrypt_bytes(data_bytes, password):
     """
@@ -44,7 +44,7 @@ def decrypt_bytes(packed_data, password):
         print("Decryption failed. Incorrect password or corrupted data.")
         return None
 
-# --- 2. STEGANOGRAPHY (ENCODER) (No changes) ---
+# --- 2. STEGANOGRAPHY (ENCODER) (FAST NUMPY CODE RESTORED) ---
 
 def stega_encode(image_file, message_str, password):
     try:
@@ -60,6 +60,7 @@ def stega_encode(image_file, message_str, password):
         data_to_embed = length_bytes + encrypted_bytes
         data_len_bits = len(data_to_embed) * 8
 
+        # !!! CRITICAL: FAST NUMPY ARRAY CREATION (Relies on 2MB limit in server.py) !!!
         img_array = np.array(img.convert('RGB'))
         height, width, channels = img_array.shape
         total_capacity_bits = height * width * channels
@@ -91,11 +92,12 @@ def stega_encode(image_file, message_str, password):
         return None, str(e)
 
 
-# --- 3. STEGANOGRAPHY (DECODER) (Bug fix included) ---
+# --- 3. STEGANOGRAPHY (DECODER) (FAST NUMPY CODE RESTORED) ---
 
 def stega_decode(image_file, password):
     try:
         img = Image.open(image_file)
+        # !!! CRITICAL: FAST NUMPY ARRAY CREATION !!!
         img_array = np.array(img.convert('RGB'))
         height, width, channels = img_array.shape
         total_capacity_bits = height * width * channels
@@ -122,17 +124,15 @@ def stega_decode(image_file, password):
                             
                             if bits_to_read > total_capacity_bits:
                                 raise ValueError("Corrupt header: Message length is larger than image capacity.")
-                    
+                        
                     elif data_index < bits_to_read:
                         binary_data += str(img_array[r, c, ch] & 1)
                         data_index += 1
                     else:
                         break
                 
-                # --- THIS WAS THE FIX for data_len_bits ---
                 if data_index >= bits_to_read:
                     break
-            # --- THIS WAS THE FIX for data_len_bits ---
             if data_index >= bits_to_read:
                 break
         
@@ -163,7 +163,7 @@ def stega_decode(image_file, password):
         return None, "Decoding failed. The file may be corrupt."
 
 
-# --- 4. METADATA VIEWER (Bug fix included) ---
+# --- 4. METADATA VIEWER (Original Code) ---
 
 def _convert_gps_to_decimal(dms, ref):
     """Converts (Degrees, Minutes, Seconds) to decimal degrees"""
@@ -215,10 +215,8 @@ def meta_view(image_file):
                             print(f"GPS Parsing Error: {e}")
                             human_readable_data["GPS Info"] = "Incomplete or corrupt"
                     
-                    # --- THIS IS THE FIX ---
-                    # We must only add non-empty strings
                     val_str = str(value).strip()
-                    if val_str: # Only add if it's not an empty string
+                    if val_str:
                         if tag == "DateTimeOriginal":
                             human_readable_data["Date Taken"] = val_str
                         elif tag == "Make":
@@ -237,29 +235,38 @@ def meta_view(image_file):
         print(f"Metadata read error: {e}")
         return None, "Could not read metadata. File may be unsupported."
 
-# --- 5. METADATA REMOVER (No changes) ---
+
+# --- 5. METADATA REMOVER (Original Code) ---
+
+# utils.py (Replacing the meta_remove function)
 
 def meta_remove(image_file):
     """
-    Removes all EXIF and other metadata from a PIL Image.
+    Removes all EXIF and other metadata from a PIL Image using Pillow's native copy.
     Returns a new, clean PIL Image object.
     """
     try:
         img = Image.open(image_file)
         
+        # Check if EXIF data exists
         if not hasattr(img, '_getexif') or not img._getexif():
-             return None, "Image already clean. No metadata found."
+            return None, "Image already clean. No metadata found."
 
-        pixel_data = img.tobytes()
+        # The safest way to strip metadata is to create a new image copy.
+        # .copy() and then saving will inherently strip EXIF/IPTC data,
+        # but the cleanest way is to use Image.new on the pixel data.
         
-        if img.mode == 'P': 
-            palette = img.getpalette()
-            clean_img = Image.frombytes(img.mode, img.size, pixel_data)
-            clean_img.putpalette(palette)
-        else:
-            clean_img = Image.frombytes(img.mode, img.size, pixel_data)
+        # 1. Get the pixel data array (fast)
+        # Note: We can safely use .getdata() here as we are not using NumPy
+        # to create a massive array, just an iterator/list.
+        data = list(img.getdata())
+        
+        # 2. Create a clean, new image using the same mode and size
+        clean_img = Image.new(img.mode, img.size)
+        clean_img.putdata(data)
             
         return clean_img, "Metadata scrubbed successfully."
     except Exception as e:
-        print(f"Scrubbing error: {e}")
-        return None, str(e)
+        # Print the detailed error on the backend console for debugging
+        print(f"Scrubbing error in meta_remove: {e}") 
+        return None, f"Scrubbing failed: {str(e)}"
