@@ -1,1 +1,1 @@
-web: gunicorn server:app
+web: python db_setup.py && gunicorn server:app
