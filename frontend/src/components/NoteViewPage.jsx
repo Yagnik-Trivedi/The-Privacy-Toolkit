@@ -2,7 +2,7 @@
 import React, { useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import '../ToolPage.css'; // Import the shared styles
-import api from '../api'; // Import our axios helper
+import {api} from '../api'; // Import our axios helper
 
 const NoteViewPage = () => {
   const [noteContent, setNoteContent] = useState('');
