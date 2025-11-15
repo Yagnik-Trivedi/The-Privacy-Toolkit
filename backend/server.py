@@ -20,7 +20,11 @@ from utils import (
 # --- CONFIGURATION ---
 app = Flask(__name__)
 # Allow frontend access from Netlify and local development port
-CORS(app, resources={r"/api/*": {"origins": ["http://localhost:5173", "https://*.netlify.app"]}})
+CORS(app, resources={r"/api/*": {"origins": [
+    "http://localhost:5173", 
+    "https://the-privacy-toolkit.onrender.com", # <-- RENDER DOMAIN
+    "https://resplendent-treacle-bf0e0c.netlify.app" # <-- NETLIFY DOMAIN
+]}})
 
 # Define the database name
 DB_NAME = 'notes.db'
