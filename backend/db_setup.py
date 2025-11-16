@@ -1,46 +1,33 @@
 import sqlite3
-import os
 
 DB_NAME = 'notes.db'
 
-def create_database():
+def init_db():
     """
-    Deletes the old DB file (if it exists) and
-    creates a new, correct one with the 'notes' table.
+    Connects to the DB and creates the 'notes' table if it doesn't exist.
+    This is safe to run every time the server starts.
     """
-    
-    if os.path.exists(DB_NAME):
-        try:
-            os.remove(DB_NAME)
-            print(f"Removed old '{DB_NAME}'.")
-        except Exception as e:
-            print(f"Could not remove old '{DB_NAME}': {e}")
-            print("This might be because your server is still running.")
-            print("Please stop your 'python server.py' terminal and try again.")
-            return
-
-    print(f"Creating new database '{DB_NAME}'...")
-    
     try:
         conn = sqlite3.connect(DB_NAME)
         cursor = conn.cursor()
 
-        # --- Reverted to the original, simple 1-read table ---
+        # Use "IF NOT EXISTS" to prevent errors if the table is already there
         cursor.execute('''
-        CREATE TABLE notes (
+        CREATE TABLE IF NOT EXISTS notes (
             id TEXT PRIMARY KEY,
-            content TEXT NOT NULL,
-            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            content TEXT NOT NULL
         )
         ''')
 
         conn.commit()
         conn.close()
         
-        print(f"Successfully created '{DB_NAME}' and 'notes' table.")
+        print(f"Database '{DB_NAME}' initialized successfully.")
 
     except sqlite3.Error as e:
-        print(f"An error occurred: {e}")
+        print(f"An error occurred during database initialization: {e}")
 
 if __name__ == '__main__':
-    create_database()
+    # This allows you to still run 'python db_setup.py' locally
+    # to test it if you want.
+    init_db()
