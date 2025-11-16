@@ -122,7 +122,7 @@ const StegaDecodePage = () => {
             onDrop={handleDrop}
           >
             {fileName}
-            <p>Accepts: PNG, JPG (if not encoded)</p>
+            <p>Max Resolution: 10MP. Accepts: PNG, JPG..etc.</p>
           </div>
           
           <input 

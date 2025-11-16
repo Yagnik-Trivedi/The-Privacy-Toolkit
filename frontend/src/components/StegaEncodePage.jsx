@@ -196,7 +196,7 @@ const StegaEncodePage = () => {
                     >
                         {fileName}
                         {/* === NEW: IMAGE LIMIT IN DROP ZONE === */}
-                        <p>Max Size: 2 MB. Accepts: JPG, PNG, WEBP, etc.</p>
+                        <p>Max Resolution: 10MP. Accepts: JPG, PNG, WEBP, etc.</p>
                     </div>
                     
                     <input 
