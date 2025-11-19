@@ -29,7 +29,7 @@ init_db()
 CORS(app, resources={r"/api/*": {"origins": [
     "http://localhost:5173", 
     "https://the-privacy-toolkit.onrender.com",
-    "https://resplendent-treacle-bf0e0c.netlify.app"
+    "https://theprivacytoolkit.netlify.app/"
 ]}})
 
 DB_NAME = 'notes.db'
