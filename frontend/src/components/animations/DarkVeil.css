@@ -3,3 +3,9 @@
   height: 100%;
   display: block;
 }
+
+/* Light mode styles for the veil canvas: invert the dark animation and blend it */
+[data-theme="light"] .darkveil-canvas {
+  filter: invert(1) hue-rotate(170deg) opacity(0.6);
+  mix-blend-mode: multiply;
+}

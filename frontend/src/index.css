@@ -488,12 +488,9 @@ input:disabled {
   width: 100vw; height: 100vh;
   z-index: -10;
 }
-/* Hide DarkVeil in light mode — use a subtle gradient instead */
+/* Update DarkVeil background for light mode */
 [data-theme="light"] .global-background {
-  background: radial-gradient(circle at 50% 50%, #F0FDFA 0%, #F7F9F9 100%);
-}
-[data-theme="light"] .global-background canvas {
-  display: none;
+  background: radial-gradient(circle at 50% 50%, rgba(45, 212, 191, 0.15) 0%, rgba(255, 255, 255, 1) 100%);
 }
 
 /* ============================================================
