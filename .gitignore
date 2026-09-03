@@ -60,8 +60,6 @@ VSWorkspaceState.json
 
 # --- Project Specific Exclusions ---
 
-# Workflows (Since you are using Netlify/Render)
-.github/
 
 # AI Bundlers & Local Utility Scripts
 bundle.py
