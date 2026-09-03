@@ -16,7 +16,8 @@ const fragment = `
   #endif
   uniform vec2 uResolution;
   uniform float uTime;
-  uniform float uHueShift;
+  uniform vec3 uColor1;
+  uniform vec3 uColor2;
   uniform float uNoise;
   uniform float uScan;
   uniform float uScanFreq;
@@ -62,7 +63,11 @@ const fragment = `
   }
   void main(){
     vec4 col;mainImage(col,gl_FragCoord.xy);
-    col.rgb=hueShiftRGB(col.rgb,uHueShift);
+    
+    // Convert to grayscale and mix our custom colors
+    float intensity = dot(col.rgb, vec3(0.299, 0.587, 0.114));
+    col.rgb = mix(uColor1, uColor2, intensity);
+    
     float scanline_val=sin(gl_FragCoord.y*uScanFreq)*0.5+0.5;
     col.rgb*=1.-(scanline_val*scanline_val)*uScan;
     col.rgb+=(rand(gl_FragCoord.xy+uTime)-0.5)*uNoise;
@@ -72,12 +77,13 @@ const fragment = `
 
 // --- React Component ---
 export default function DarkVeil({
-  hueShift = 0,
-  noiseIntensity = 0.03, // Gave it a slight default
-  scanlineIntensity = 0.05, // Gave it a slight default
+  color1 = [0.04, 0.055, 0.07], // Very dark base
+  color2 = [0.176, 0.83, 0.75], // Teal highlights (#2DD4BF)
+  noiseIntensity = 0.03,
+  scanlineIntensity = 0.05,
   speed = 0.5,
-  scanlineFrequency = 10.0, // Gave it a slight default
-  warpAmount = 0.1, // Gave it a slight default
+  scanlineFrequency = 10.0,
+  warpAmount = 0.1,
   resolutionScale = 1
 }) {
   const ref = useRef(null);
@@ -101,7 +107,8 @@ export default function DarkVeil({
       uniforms: {
         uTime: { value: 0 },
         uResolution: { value: new Vec2() },
-        uHueShift: { value: hueShift },
+        uColor1: { value: color1 },
+        uColor2: { value: color2 },
         uNoise: { value: noiseIntensity },
         uScan: { value: scanlineIntensity },
         uScanFreq: { value: scanlineFrequency },
@@ -126,7 +133,8 @@ export default function DarkVeil({
 
     const loop = () => {
       program.uniforms.uTime.value = ((performance.now() - start) / 1000) * speed;
-      program.uniforms.uHueShift.value = hueShift;
+      program.uniforms.uColor1.value = color1;
+      program.uniforms.uColor2.value = color2;
       program.uniforms.uNoise.value = noiseIntensity;
       program.uniforms.uScan.value = scanlineIntensity;
       program.uniforms.uScanFreq.value = scanlineFrequency;
@@ -140,7 +148,7 @@ export default function DarkVeil({
       cancelAnimationFrame(frame);
       window.removeEventListener('resize', resize);
     };
-  }, [hueShift, noiseIntensity, scanlineIntensity, speed, scanlineFrequency, warpAmount, resolutionScale]);
+  }, [color1, color2, noiseIntensity, scanlineIntensity, speed, scanlineFrequency, warpAmount, resolutionScale]);
 
   return <canvas ref={ref} className="darkveil-canvas" />;
 }

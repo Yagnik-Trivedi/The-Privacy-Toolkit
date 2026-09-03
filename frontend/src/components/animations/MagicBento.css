@@ -1,22 +1,19 @@
 :root {
-  --hue: 27;
-  --sat: 69%;
-  --white: hsl(0, 0%, 100%);
-  --purple-primary: rgba(132, 0, 255, 1);
-  --purple-glow: rgba(132, 0, 255, 0.2);
-  --purple-border: rgba(132, 0, 255, 0.8);
-  --border-color: #392e4e;
-  --background-dark: #060010;
-  color-scheme: light dark;
+  --glow-color: var(--glow-color-rgb, 14, 165, 160);
+  --bento-card-bg: var(--color-bg-surface);
+  --bento-card-border: var(--color-border);
+  --bento-card-hover-border: var(--color-border-hover);
+  --bento-card-text: var(--color-text-primary);
+  --bento-card-text-muted: var(--color-text-secondary);
 }
 
 .card-grid {
-  display: flex; /* <-- CHANGED */
-  flex-wrap: wrap; /* <-- ADDED */
-  justify-content: center; /* <-- ADDED */
-  gap: 1em;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1.25em;
   padding: 0.75em;
-  max-width: 54em;
+  max-width: 58em;
   font-size: clamp(1rem, 0.9rem + 0.5vw, 1.5rem);
 }
 
@@ -30,29 +27,39 @@
   width: 300px;
   max-width: 350px;
   flex-grow: 1;
-  padding: 1.25em;
-  border-radius: 20px;
-  border: 1px solid var(--border-color);
-  background: var(--background-dark);
+  padding: 1.5em;
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--color-border);
+  background: var(--color-bg-surface);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
   font-weight: 300;
   overflow: hidden;
-  transition: all 0.3s ease;
+  transition: all var(--transition-base);
+  box-shadow: var(--shadow-card);
   --glow-x: 50%;
   --glow-y: 50%;
   --glow-intensity: 0;
   --glow-radius: 200px;
 }
 
+[data-theme="light"] .magic-bento-card {
+  background: var(--color-bg-elevated);
+  border-color: var(--color-border);
+  box-shadow: var(--shadow-card);
+}
+
 .magic-bento-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+  transform: translateY(-4px);
+  border-color: var(--color-border-hover);
+  box-shadow: var(--shadow-card), 0 8px 30px var(--color-accent-glow);
 }
 
 .magic-bento-card_header,
 .magic-bento-card_content {
   display: flex;
   position: relative;
-  color: var(--white);
+  color: var(--color-text-primary);
 }
 
 .magic-bento-card_header {
@@ -65,7 +72,18 @@
 }
 
 .magic-bento-card_label {
-  font-size: 16px;
+  font-size: 0.8em;
+  font-weight: 600;
+  color: var(--color-accent-light);
+  background: var(--color-accent-subtle);
+  border: 1px solid var(--color-border-accent);
+  padding: 0.25em 0.75em;
+  border-radius: var(--radius-full);
+  letter-spacing: 0.02em;
+}
+
+[data-theme="light"] .magic-bento-card_label {
+  color: var(--color-accent-dark);
 }
 
 .magic-bento-card_title,
@@ -75,15 +93,17 @@
 }
 
 .magic-bento-card_title {
-  font-weight: 400;
-  font-size: 16px;
-  margin: 0 0 0.25em;
+  font-weight: 700;
+  font-size: 1.15em;
+  margin: 0 0 0.35em;
+  color: var(--color-text-primary);
+  letter-spacing: -0.01em;
 }
 
 .magic-bento-card_description {
-  font-size: 12px;
-  line-height: 1.2;
-  opacity: 0.9;
+  font-size: 0.875em;
+  line-height: 1.5;
+  color: var(--color-text-secondary);
 }
 
 .magic-bento-card--text-autohide .magic-bento-card_title,
@@ -104,7 +124,6 @@
   line-clamp: var(--clamp-desc);
 }
 
-
 /* Border glow effect */
 .magic-bento-card--border-glow::after {
   content: "";
@@ -113,8 +132,8 @@
   padding: 2px; /* Border thickness */
   background: radial-gradient(
     var(--glow-radius) circle at var(--glow-x) var(--glow-y),
-    rgba(132, 0, 255, calc(var(--glow-intensity) * 0.8)) 0%,
-    rgba(132, 0, 255, calc(var(--glow-intensity) * 0.4)) 30%,
+    rgba(var(--glow-color, 14, 165, 160), calc(var(--glow-intensity) * 0.8)) 0%,
+    rgba(var(--glow-color, 14, 165, 160), calc(var(--glow-intensity) * 0.4)) 30%,
     transparent 60%
   );
   border-radius: inherit;
@@ -129,13 +148,13 @@
   pointer-events: none;
   transition: opacity 0.3s ease;
   z-index: 1;
-  opacity: var(--glow-intensity); /* Use intensity for opacity */
+  opacity: var(--glow-intensity);
 }
 
 .magic-bento-card--border-glow:hover {
   box-shadow:
-    0 4px 20px rgba(46, 24, 78, 0.4),
-    0 0 30px var(--purple-glow);
+    var(--shadow-card),
+    0 0 30px var(--color-accent-glow);
 }
 
 /* Particle effect */
@@ -160,15 +179,15 @@
   left: -2px;
   right: -2px;
   bottom: -2px;
-  background: rgba(132, 0, 255, 0.2);
+  background: rgba(var(--glow-color, 14, 165, 160), 0.25);
   border-radius: 50%;
   z-index: -1;
 }
 
 .particle-container:hover {
   box-shadow:
-    0 4px 20px rgba(46, 24, 78, 0.2),
-    0 0 30px var(--purple-glow);
+    var(--shadow-card),
+    0 0 30px var(--color-accent-glow);
 }
 
 /* Global spotlight */

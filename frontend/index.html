@@ -8,6 +8,19 @@
     <meta name="keywords" content="privacy, security, steganography, exif, metadata removal, self-destructing note, flask, react, netlify, render">
     <meta name="google-site-verification" content="FWwYkM7vBmOfv_lSajGkL34-Yn2RkdZDWZaMrclXl0M" />
     <title>The Privacy Toolkit</title>
+    <!-- Blocking theme script: runs before paint to avoid flash of wrong theme -->
+    <script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('ptk-theme');
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = stored ? stored : (prefersDark ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

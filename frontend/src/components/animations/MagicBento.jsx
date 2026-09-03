@@ -3,16 +3,16 @@
 
 import { useRef, useEffect, useCallback, useState } from 'react';
 import { gsap } from 'gsap';
-import { Link } from 'react-router-dom'; // <-- 1. IMPORT LINK
+import { Link } from 'react-router-dom';
 import './MagicBento.css';
 
-// --- Constants (No changes) ---
+// --- Constants ---
 const DEFAULT_PARTICLE_COUNT = 12;
 const DEFAULT_SPOTLIGHT_RADIUS = 300;
-const DEFAULT_GLOW_COLOR = '132, 0, 255';
+const DEFAULT_GLOW_COLOR = '14, 165, 160'; // Teal accent
 const MOBILE_BREAKPOINT = 768;
 
-// --- Helper Functions (No changes) ---
+// --- Helper Functions ---
 const createParticleElement = (x, y, color = DEFAULT_GLOW_COLOR) => {
   const el = document.createElement('div');
   el.className = 'particle';
@@ -39,7 +39,7 @@ const updateCardGlowProperties = (card, mouseX, mouseY, glow, radius) => {
   card.style.setProperty('--glow-radius', `${radius}px`);
 };
 
-// --- Sub-component: ParticleCard (No changes) ---
+// --- Sub-component: ParticleCard ---
 const ParticleCard = ({
   children, className = "", disableAnimations = false, style,
   particleCount = DEFAULT_PARTICLE_COUNT, glowColor = DEFAULT_GLOW_COLOR,
@@ -193,7 +193,7 @@ const ParticleCard = ({
   );
 };
 
-// --- Sub-component: GlobalSpotlight (No changes) ---
+// --- Sub-component: GlobalSpotlight ---
 const GlobalSpotlight = ({
   gridRef, disableAnimations = false, enabled = true,
   spotlightRadius = DEFAULT_SPOTLIGHT_RADIUS, glowColor = DEFAULT_GLOW_COLOR
@@ -268,14 +268,14 @@ const GlobalSpotlight = ({
   return null;
 };
 
-// --- Sub-component: BentoCardGrid (No changes) ---
+// --- Sub-component: BentoCardGrid ---
 const BentoCardGrid = ({ children, gridRef }) => (
   <div className="card-grid bento-section" ref={gridRef}>
     {children}
   </div>
 );
 
-// --- Hook: useMobileDetection (No changes) ---
+// --- Hook: useMobileDetection ---
 const useMobileDetection = () => {
   const [isMobile, setIsMobile] = useState(false);
   useEffect(() => {
@@ -299,15 +299,13 @@ const MagicBento = ({
   const isMobile = useMobileDetection();
   const shouldDisableAnimations = disableAnimations || isMobile;
 
-  // --- 2. THIS IS THE MODIFIED STANDARD CARD RENDERER ---
-  // It now wraps the card in a <Link>
   const renderStandardCard = (card, index, cardProps) => {
     return (
       <Link 
         to={card.href} 
         key={index} 
         style={{ textDecoration: 'none' }}
-        ref={el => { // We apply the event listeners to the Link wrapper
+        ref={el => {
           if (!el) return;
           const handleMouseMove = e => {
             if (shouldDisableAnimations) return;
@@ -324,7 +322,7 @@ const MagicBento = ({
             if (enableMagnetism) {
               const magnetX = (x - centerX) * 0.05;
               const magnetY = (y - centerY) * 0.05;
-              gsap.to(el, { x: magnetX, y: magnetY, duration: 0.3, ease: 'power2.out' });
+              magnetismAnimationRef.current = gsap.to(el, { x: magnetX, y: magnetY, duration: 0.3, ease: 'power2.out' });
             }
           };
           const handleMouseLeave = () => {
@@ -338,7 +336,6 @@ const MagicBento = ({
           };
           const handleClick = e => {
             if (!clickEffect || shouldDisableAnimations) return;
-            // Ripple logic...
             const rect = el.getBoundingClientRect();
             const x = e.clientX - rect.left;
             const y = e.clientY - rect.top;
@@ -358,7 +355,7 @@ const MagicBento = ({
           el.addEventListener('click', handleClick);
         }}
       >
-        <div {...cardProps}> {/* Apply the cardProps to the div inside the link */}
+        <div {...cardProps}>
           <div className="magic-bento-card_header">
             <div className="magic-bento-card_label">{card.label}</div>
           </div>
@@ -388,7 +385,6 @@ const MagicBento = ({
           const cardProps = {
             className: baseClassName,
             style: {
-              backgroundColor: card.color || '#060010',
               '--glow-color': glowColor
             }
           };
@@ -407,8 +403,6 @@ const MagicBento = ({
 
           if (enableStars) {
             return (
-              // --- 3. THIS IS THE MODIFIED PARTICLE CARD RENDERER ---
-              // It now wraps the card in a <Link>
               <Link to={card.href} key={index} style={{textDecoration: 'none'}}>
                 <ParticleCard
                   {...cardProps}

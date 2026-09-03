@@ -1,227 +1,247 @@
 // src/components/StegaEncodePage.jsx
 import React, { useState, useRef } from 'react';
 import { Link } from 'react-router-dom';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Eye, EyeOff, Upload, X, CheckCircle, Download, Lock } from 'lucide-react';
 import '../ToolPage.css';
-import {api} from '../api';
+import { api } from '../api';
 import { toast } from 'react-hot-toast';
-
-// Import our custom components
 import { convertToPng } from '../utils/converter';
 import LoadingOverlay from './LoadingOverlay';
 import ToolNavigation from './ToolNavigation';
-import SplitText from './animations/SplitText';
+
+const MAX_WORDS = 60;
+
+const countWords = (text) =>
+  text.trim().split(/\s+/).filter((w) => w.length > 0).length;
+
+// Reusable static heading — no GSAP SplitText, no scramble risk
+const PageHeading = ({ text }) => (
+  <motion.h2
+    className="page-title"
+    initial={{ opacity: 0, y: 16 }}
+    animate={{ opacity: 1, y: 0 }}
+    transition={{ duration: 0.45, ease: [0.4, 0, 0.2, 1] }}
+  >
+    {text}
+  </motion.h2>
+);
 
 const StegaEncodePage = () => {
-    // Note: Removed the temporary logic for turning off the LoadingOverlay
-    const [file, setFile] = useState(null);
-    const [message, setMessage] = useState('');
-    const [password, setPassword] = useState('');
-    const [isLoading, setIsLoading] = useState(false);
-    const [isDragging, setIsDragging] = useState(false);
-    const [fileName, setFileName] = useState('Drop image here or click to choose');
-    const [loadingMessage, setLoadingMessage] = useState('');
+  const [file, setFile]               = useState(null);
+  const [previewUrl, setPreviewUrl]   = useState(null);
+  const [message, setMessage]         = useState('');
+  const [password, setPassword]       = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [isLoading, setIsLoading]     = useState(false);
+  const [isDragging, setIsDragging]   = useState(false);
+  const [loadingMessage, setLoadingMessage] = useState('');
+  const [encodedResult, setEncodedResult] = useState(null);
 
-    const fileInputRef = useRef();
+  const fileInputRef = useRef();
 
-    // --- Drag and Drop Handlers (Standard) ---
-    const handleDragOver = (e) => {
-        e.preventDefault();
-        setIsDragging(true);
-    };
-    const handleDragLeave = (e) => {
-        e.preventDefault();
-        setIsDragging(false);
-    };
-    const handleDrop = (e) => {
-        e.preventDefault();
-        setIsDragging(false);
-        const droppedFile = e.dataTransfer.files[0];
-        if (droppedFile) {
-            setFile(droppedFile);
-            setFileName(droppedFile.name);
-        }
-    };
-    const handleFileChange = (e) => {
-        const selectedFile = e.target.files[0];
-        if (selectedFile) {
-            setFile(selectedFile);
-            setFileName(selectedFile.name);
-        }
-    };
-    const handleDropZoneClick = () => {
-        fileInputRef.current.click();
-    };
-    
-    const handleSubmit = async (e) => {
-        e.preventDefault();
-        
-        // Frontend check for message length (Optional, but good UX)
-        const MAX_WORDS = 60;
-        const wordCount = message.trim().split(/\s+/).filter(word => word.length > 0).length;
-        
-        if (wordCount > MAX_WORDS) {
-            toast.error(`Message is too long. Maximum allowed is ${MAX_WORDS} words.`);
-            return;
-        }
+  const wordCount  = countWords(message);
+  const wordPct    = wordCount / MAX_WORDS;
+  const wordStatus = wordPct >= 1 ? 'error' : wordPct >= 0.8 ? 'warn' : 'ok';
 
-        if (!file || !message || !password) {
-            toast.error('Please fill in all fields and select a file.');
-            return;
-        }
-        setLoadingMessage('Encoding secret message...');
-        setIsLoading(true);
-        
+  const applyFile = (f) => {
+    if (!f) return;
+    setFile(f);
+    setEncodedResult(null);
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    setPreviewUrl(URL.createObjectURL(f));
+  };
+
+  const clearFile = (e) => {
+    e.stopPropagation();
+    setFile(null);
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    setPreviewUrl(null);
+    fileInputRef.current.value = null;
+  };
+
+  const handleDragOver  = (e) => { e.preventDefault(); setIsDragging(true); };
+  const handleDragLeave = (e) => { e.preventDefault(); setIsDragging(false); };
+  const handleDrop      = (e) => {
+    e.preventDefault(); setIsDragging(false);
+    applyFile(e.dataTransfer.files[0]);
+  };
+  const handleFileChange    = (e) => applyFile(e.target.files[0]);
+  const handleDropZoneClick = () => fileInputRef.current.click();
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (wordCount > MAX_WORDS) {
+      toast.error(`Message too long. Max ${MAX_WORDS} words (you have ${wordCount}).`);
+      return;
+    }
+    if (!file || !message || !password) {
+      toast.error('Please fill all fields and select an image.');
+      return;
+    }
+
+    setLoadingMessage('Encoding secret message…');
+    setIsLoading(true);
+    setEncodedResult(null);
+
+    try {
+      const pngBlob  = await convertToPng(file);
+      const formData = new FormData();
+      formData.append('file', pngBlob, 'image.png');
+      formData.append('message', message);
+      formData.append('password', password);
+
+      const response = await api.post('/stega-encode', formData, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+        responseType: 'blob',
+      });
+
+      const originalFileName = file.name.split('.').slice(0, -1).join('.');
+      const downloadName     = `encoded_${originalFileName}.png`;
+      const blobUrl          = window.URL.createObjectURL(new Blob([response.data]));
+      setEncodedResult({ url: blobUrl, filename: downloadName });
+      toast.success('Encoded successfully! Download your image below.');
+
+      setMessage('');
+      setPassword('');
+      setFile(null);
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+      setPreviewUrl(null);
+      fileInputRef.current.value = null;
+
+    } catch (err) {
+      console.error('Encoding Error:', err);
+      let errorMsg = 'An unknown error occurred. Please try again.';
+      if (err.response?.data) {
         try {
-            // 1. Client-side conversion to PNG (Bug Fix)
-            const pngBlob = await convertToPng(file);
-            const formData = new FormData();
-            formData.append('file', pngBlob, 'image.png');
-            formData.append('message', message);
-            formData.append('password', password);
-            
-            const response = await api.post('/stega-encode', formData, {
-                headers: { 'Content-Type': 'multipart/form-data' },
-                responseType: 'blob',
-            });
-            
-            // 2. Prepare Download Payload
-            const originalFileName = file.name.split('.').slice(0, -1).join('.');
-            
-            // --- FILE DOWNLOAD EXECUTION ---
-            const url = window.URL.createObjectURL(new Blob([response.data]));
-            const link = document.createElement('a');
-            link.href = url;
-            link.setAttribute('download', `encoded_${originalFileName}.png`);
-            
-            document.body.appendChild(link);
-            link.click();
+          const errText = await err.response.data.text();
+          const errJson = JSON.parse(errText);
+          if (errJson.error) errorMsg = errJson.error;
+        } catch { errorMsg = 'Could not process the request.'; }
+      }
+      toast.error(errorMsg);
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
-            // --- 3. SYNCHRONOUS CLEANUP with Safety Wrapper ---
-            try {
-                link.parentNode.removeChild(link);
-                window.URL.revokeObjectURL(url);
-            } catch (cleanupError) {
-                console.warn("Download link cleanup failed:", cleanupError);
-            }
-            // --- END SAFETY WRAPPER ---
+  const handleDownload = () => {
+    if (!encodedResult) return;
+    const a = document.createElement('a');
+    a.href = encodedResult.url;
+    a.setAttribute('download', encodedResult.filename);
+    document.body.appendChild(a);
+    a.click();
+    try { a.parentNode.removeChild(a); } catch {}
+  };
 
-            toast.success('Success! Your encoded image has been downloaded.');
-            
-            // 4. Final Cleanup (Form reset)
-            setFile(null);
-            setMessage('');
-            setPassword('');
-            setFileName('Drop image here or click to choose');
-            fileInputRef.current.value = null;
+  const isFormValid = file && message.trim() && password && wordCount <= MAX_WORDS;
 
-            setIsLoading(false); // <-- HIDE LOADER LAST (Success path)
+  return (
+    <>
+      {isLoading && <LoadingOverlay message={loadingMessage} />}
+      <ToolNavigation />
 
-        } catch (err) {
-            console.error('Encoding Error:', err);
-            let errorMsg = 'An unknown error occurred. Please try again.';
-            
-            if (err.response && err.response.data) {
-                try {
-                    // Custom error handling for server errors (like 413 File Too Large)
-                    const errText = await err.response.data.text();
-                    const errJson = JSON.parse(errText);
-                    if (errJson.error) {
-                        errorMsg = errJson.error;
-                    }
-                } catch (e) {
-                    errorMsg = 'Could not process the request.';
-                }
-            }
-            toast.error(errorMsg);
+      <div className="tool-container">
+        <PageHeading text="Steganography Encoder" />
+        <p className="tool-subtitle">
+          Hide a secret, password-protected message inside any image — invisible to the naked eye.
+        </p>
 
-            setIsLoading(false); // <-- HIDE LOADER LAST (Error path)
-        }
-    };
-
-    return (
-        <>
-            {isLoading && <LoadingOverlay message={loadingMessage} />}
-            <ToolNavigation />
-            
-            <div className="tool-container">
-                <SplitText
-                    text="Steganography (Encoder)"
-                    tag="h2"
-                    splitType="chars"
-                    className="page-title"
-                    textAlign="center"
-                    delay={50}
-                    from={{ opacity: 0, y: 20 }}
-                    to={{ opacity: 1, y: 0 }}
-                    ease="power3.out"
-                />
-                <p>Hide a secret, password-protected message inside an image.</p>
-                
-                <form onSubmit={handleSubmit} style={{ width: '100%' }}>
-                    
-                    <textarea
-                        // === NEW: MESSAGE LIMIT IN PLACEHOLDER ===
-                        placeholder="Your secret message (max 60 words)..."
-                        value={message}
-                        onChange={(e) => setMessage(e.target.value)}
-                        disabled={isLoading}
-                        style={{ 
-                            width: '90%', 
-                            minHeight: '100px', 
-                            marginBottom: '1em',
-                            backgroundColor: '#333',
-                            color: '#eee',
-                            border: '1px solid #555',
-                            borderRadius: '5px',
-                            padding: '10px'
-                        }}
-                    />
-
-                    <input
-                        type="password"
-                        placeholder="A password to protect your message"
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        disabled={isLoading}
-                        style={{ width: '90%', marginBottom: '1em' }}
-                    />
-
-                    {/* --- THIS IS THE DROPZONE UI --- */}
-                    <div 
-                        className={`file-drop-zone ${isDragging ? 'drag-over' : ''}`}
-                        onClick={handleDropZoneClick}
-                        onDragOver={handleDragOver}
-                        onDragLeave={handleDragLeave}
-                        onDrop={handleDrop}
-                    >
-                        {fileName}
-                        {/* === NEW: IMAGE LIMIT IN DROP ZONE === */}
-                        <p>Max Resolution: 10MP. Accepts: JPG, PNG, WEBP, etc.</p>
-                    </div>
-                    
-                    <input 
-                        type="file"
-                        onChange={handleFileChange}
-                        ref={fileInputRef}
-                        accept="image/*"
-                        disabled={isLoading}
-                        className="file-input-hidden"
-                    />
-                    
-                    <button 
-                        type="submit" 
-                        disabled={isLoading}
-                        style={{ width: '90%', marginTop: '1.5em' }}
-                    >
-                        {isLoading ? 'Encoding...' : 'Encode & Download'}
-                    </button>
-                    
-                </form>
-
-                <Link to="/dashboard" className="back-link">&larr; Back to Dashboard</Link>
+        <form onSubmit={handleSubmit} style={{ width: '100%' }}>
+          <div className="form-group">
+            <label className="form-label" htmlFor="encode-message">Secret Message</label>
+            <textarea
+              id="encode-message"
+              className="form-textarea"
+              placeholder="Your secret message (max 60 words)…"
+              value={message}
+              onChange={(e) => setMessage(e.target.value)}
+              disabled={isLoading}
+              style={{ minHeight: '110px' }}
+            />
+            <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+              <span className={`word-count-badge ${wordStatus}`}>
+                {wordCount} / {MAX_WORDS} words
+              </span>
             </div>
-        </>
-    );
+          </div>
+
+          <div className="form-group">
+            <label className="form-label" htmlFor="encode-password">Encryption Password</label>
+            <div className="password-field-wrapper">
+              <input
+                id="encode-password"
+                type={showPassword ? 'text' : 'password'}
+                placeholder="A strong password to protect your message"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                disabled={isLoading}
+              />
+              <button type="button" className="password-toggle-btn" onClick={() => setShowPassword(!showPassword)}
+                aria-label={showPassword ? 'Hide password' : 'Show password'}>
+                {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+              </button>
+            </div>
+          </div>
+
+          <div className="form-group">
+            <label className="form-label">Cover Image</label>
+            <div
+              className={`file-drop-zone${isDragging ? ' drag-over' : ''}${file ? ' has-file' : ''}`}
+              onClick={!file ? handleDropZoneClick : undefined}
+              onDragOver={handleDragOver} onDragLeave={handleDragLeave} onDrop={handleDrop}
+              role="button" tabIndex={0} aria-label="Upload image"
+            >
+              {file && previewUrl ? (
+                <div className="file-preview-container">
+                  <img src={previewUrl} alt="Preview" className="file-preview-thumb" />
+                  <div className="file-preview-info">
+                    <span className="file-preview-name">{file.name}</span>
+                    <span className="file-preview-size">{(file.size / 1024 / 1024).toFixed(2)} MB</span>
+                  </div>
+                  <button className="file-remove-btn" onClick={clearFile} type="button" aria-label="Remove file">
+                    <X size={13} /> Remove
+                  </button>
+                </div>
+              ) : (
+                <>
+                  <span className="drop-zone-icon"><Upload size={28} /></span>
+                  <span className="drop-zone-main-text">Drop image here or click to browse</span>
+                  <p className="drop-zone-sub-text">Max 10MP · JPG, PNG, WEBP supported</p>
+                </>
+              )}
+            </div>
+            <input type="file" onChange={handleFileChange} ref={fileInputRef} accept="image/*" disabled={isLoading} className="file-input-hidden" />
+          </div>
+
+          <button type="submit" className="btn-primary" disabled={isLoading || !isFormValid} style={{ width: '100%', marginTop: 'var(--space-2)', fontSize: '1em' }}>
+            {isLoading ? <><span className="btn-spinner" />Encoding…</> : <><Lock size={16} />Encode & Download</>}
+          </button>
+        </form>
+
+        <AnimatePresence>
+          {encodedResult && (
+            <motion.div className="result-card" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.4, ease: [0.4, 0, 0.2, 1] }} style={{ width: '100%' }}>
+              <div className="result-card-header">
+                <div className="result-card-icon"><CheckCircle size={20} /></div>
+                <div>
+                  <p className="result-card-title">Encoding complete!</p>
+                  <p className="result-card-subtitle">Your message is now hidden in the image.</p>
+                </div>
+              </div>
+              <img src={encodedResult.url} alt="Encoded result" style={{ width: '100%', borderRadius: 'var(--radius-md)', border: '1px solid var(--color-border)', maxHeight: 220, objectFit: 'cover', marginBottom: 'var(--space-4)' }} />
+              <button className="btn-primary" onClick={handleDownload} style={{ width: '100%' }}>
+                <Download size={16} />Download Encoded Image
+              </button>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        <Link to="/dashboard" className="back-link">← Back to Dashboard</Link>
+      </div>
+    </>
+  );
 };
 
 export default StegaEncodePage;

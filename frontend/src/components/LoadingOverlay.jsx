@@ -1,44 +1,24 @@
 // src/components/LoadingOverlay.jsx
 import React from 'react';
-import '../LoadingOverlay.css'; // Import our centering styles
-
+import '../LoadingOverlay.css';
 import LetterGlitch from './animations/LetterGlitch';
-// import TextType from './animations/TextType'; // <-- REMOVED
 
-const LoadingOverlay = ({ message = "Processing..." }) => {
-  // --- THIS IS THE NEW COLOR PALETTE ---
-  const bluePurpleTheme = ['#796eff', '#2a2a2a', '#1a1a1a'];
+const LoadingOverlay = ({ message = "Processing…" }) => {
+  const tealTheme = ['#0ea5a0', '#2dd4bf', '#0f2b2e'];
 
   return (
     <div className="loading-overlay">
-      
-      {/* 1. The LetterGlitch component (keeps the cool visual) */}
       <LetterGlitch 
         glitchSpeed={50}
         smooth={true}
-        glitchColors={bluePurpleTheme} // <-- UPDATED
+        glitchColors={tealTheme}
       />
       
-      {/* 2. A NEW static, non-typing message */}
       <div className="loading-content">
-        <h2 style={{ color: '#FFFFFF' }}>
+        <h2 className="loading-title">
           {message}
         </h2>
       </div>
-
-      {/* 3. This is the old, slow typing animation. It is now removed.
-      <div className="loading-content">
-        <TextType
-          text={[message, "Please wait..."]}
-          typingSpeed={75}
-          pauseDuration={1500} // <-- This was the main cause of the slowness
-          loop={true}
-          cursorCharacter="|"
-          as="h2"
-          style={{ color: '#796eff' }} 
-        />
-      </div> 
-      */}
     </div>
   );
 };

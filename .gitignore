@@ -51,5 +51,21 @@ dist/
 Thumbs.db
 desktop.ini
 
-# VS Code
+# VS Code & Visual Studio
 .vscode/
+.vs/
+VSWorkspaceState.json
+*.slnx
+*.sqlite
+
+# --- Project Specific Exclusions ---
+
+# Workflows (Since you are using Netlify/Render)
+.github/
+
+# AI Bundlers & Local Utility Scripts
+bundle.py
+master_codebase.txt
+tree_utf8.txt
+tree.py
+tree.txt

@@ -1,71 +1,11 @@
-/* src/App.css */
-.App {
+/* src/App.css — Minimal app-level layout */
+.app-container {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: flex-start; /* Aligns content to the top */
-  min-height: 90vh;
-  width: 100%;
-}
-/* ADD THIS TO THE BOTTOM of src/App.css */
-
-.auth-container {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 2em;
-  border: 1px solid #444;
-  border-radius: 12px;
-  background-color: #2a2a2a;
-  width: 400px;
-}
-
-.auth-form {
-  display: flex;
-  flex-direction: column;
-}
-
-.auth-buttons {
-  display: flex;
-  justify-content: space-between;
-  width: 100%;
-  margin-top: 0.5em;
-}
-/* ADD THIS TO THE BOTTOM of src/App.css */
-
-.dashboard-container {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+  min-height: 100vh;
   width: 100%;
 }
 
-.tool-grid {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 1.5em;
-  margin-top: 2em;
-}
-
-.tool-card {
-  background-color: #2a2a2a;
-  border: 1px solid #444;
-  border-radius: 12px;
-  width: 250px;
-  padding: 1.5em;
-  text-align: left;
-  transition: all 0.2s ease-in-out;
-  text-decoration: none; /* This is for the <Link> */
-  color: rgba(255, 255, 255, 0.87);
-}
-
-.tool-card:hover {
-  border-color: #646cff;
-  transform: translateY(-5px);
-}
-
-.tool-card h3 {
-  margin-top: 0;
-  color: #646cff;
+main {
+  flex: 1;
 }

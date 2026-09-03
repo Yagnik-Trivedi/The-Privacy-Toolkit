@@ -107,6 +107,11 @@ def check_image_resolution(file_stream):
         file_stream.seek(0)
         return False, f"Could not read image file: {e}"
 
+# --- HEALTH CHECK (Task 3a) ---
+@app.route("/api/health", methods=['GET'])
+def health_check():
+    return jsonify({"status": "ok"}), 200
+
 # --- EPHEMERAL SHARE ROUTES (Tool 1) ---
 @app.route("/api/create-note", methods=['POST'])
 def create_note():
