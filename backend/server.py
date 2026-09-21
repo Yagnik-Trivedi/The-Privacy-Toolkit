@@ -12,11 +12,12 @@ from PIL import Image # <--- NEW IMPORT
 
 # --- LOCAL IMPORTS ---
 from utils import (
-    stega_encode, 
-    stega_decode, 
-    meta_view, 
+    stega_encode,
+    stega_decode,
+    meta_view,
     meta_remove
 )
+from assistant import predict_intent
 # === 1. Import db_setup and run it ===
 from db_setup import init_db 
 
@@ -116,6 +117,23 @@ def check_image_resolution(file_stream):
 @app.route("/api/health", methods=['GET'])
 def health_check():
     return jsonify({"status": "ok"}), 200
+
+# --- GUIDE ASSISTANT (trained intent classifier, no LLM / no external calls) ---
+@app.route("/api/assistant", methods=['POST'])
+def handle_assistant():
+    data = request.json
+    message = (data or {}).get('message', '').strip()
+    if not message:
+        return jsonify({"error": "No message provided"}), 400
+    if len(message) > 500:
+        return jsonify({"error": "Message too long."}), 400
+
+    intent, confidence, response = predict_intent(message)
+    return jsonify({
+        "intent": intent,
+        "confidence": round(confidence, 3),
+        "response": response,
+    }), 200
 
 # --- EPHEMERAL SHARE ROUTES (Tool 1) ---
 @app.route("/api/create-note", methods=['POST'])

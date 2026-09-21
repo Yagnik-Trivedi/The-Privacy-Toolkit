@@ -20,3 +20,6 @@ numpy
 pycryptodome
 
 gunicorn
+
+# --- For the in-app guide assistant ---
+scikit-learn

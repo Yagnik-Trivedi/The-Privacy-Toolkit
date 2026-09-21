@@ -17,6 +17,7 @@ import SharePage from './components/SharePage';
 import NoteViewPage from './components/NoteViewPage';
 import DarkVeil from './components/animations/DarkVeil';
 import Footer from './components/Footer';
+import ChatWidget from './components/ChatWidget';
 
 // --- Page Transition Animation ---
 const pageVariants = {
@@ -158,6 +159,8 @@ function App() {
       <main>
         <AnimatedRoutes />
       </main>
+
+      {currentUser && <ChatWidget />}
 
       <Footer />
     </div>
