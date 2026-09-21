@@ -10,7 +10,7 @@ const GREETING = {
   role: 'bot',
   response: {
     title: 'Privacy Guide',
-    what: "Hi! Ask me things like “how do I hide a message in a photo”, “does my photo reveal my location”, or “how do I send a note that deletes itself” and I'll point you to the right tool and explain how it works.",
+    what: "Hi! Ask me how to use any of the tools here, or what a term like metadata or steganography actually means — I'll explain it and take you to the right page.",
     why: null,
     how: null,
     safety: null,
@@ -18,6 +18,13 @@ const GREETING = {
     cta_path: null,
   },
 };
+
+const SUGGESTIONS = [
+  'What is metadata?',
+  'What is steganography?',
+  'Does my photo reveal my location?',
+  'Send a note that deletes itself',
+];
 
 const ChatWidget = () => {
   const [open, setOpen] = useState(false);
@@ -31,9 +38,9 @@ const ChatWidget = () => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: 'smooth' });
   }, [messages, loading]);
 
-  const handleSend = async (e) => {
-    e.preventDefault();
-    const text = input.trim();
+  const handleSend = async (e, presetText) => {
+    e?.preventDefault();
+    const text = (presetText ?? input).trim();
     if (!text || loading) return;
 
     setMessages((prev) => [...prev, { role: 'user', text }]);
@@ -104,6 +111,16 @@ const ChatWidget = () => {
               {loading && (
                 <div className="chat-bubble chat-bubble-bot">
                   <div className="chat-typing"><span /><span /><span /></div>
+                </div>
+              )}
+
+              {messages.length === 1 && !loading && (
+                <div className="chat-suggestions">
+                  {SUGGESTIONS.map((s) => (
+                    <button key={s} type="button" onClick={(e) => handleSend(e, s)}>
+                      {s}
+                    </button>
+                  ))}
                 </div>
               )}
             </div>

@@ -93,6 +93,27 @@
   cursor: pointer;
 }
 
+.chat-suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+.chat-suggestions button {
+  background: var(--color-bg-surface-2);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-secondary);
+  border-radius: var(--radius-full);
+  padding: 5px var(--space-3);
+  font-size: 0.78em;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+.chat-suggestions button:hover {
+  border-color: var(--color-border-hover);
+  color: var(--color-text-primary);
+}
+
 .chat-typing { display: flex; gap: 4px; padding: var(--space-2) 0; }
 .chat-typing span {
   width: 6px; height: 6px; border-radius: 50%;
