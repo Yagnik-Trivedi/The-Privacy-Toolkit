@@ -47,6 +47,12 @@ TRAINING_DATA = [
     ("decode", "stega_decode"),
     ("decode image", "stega_decode"),
 
+    # steganography glossary (routes to the tool whose explanation covers it)
+    ("what is steganography", "stega_encode"),
+    ("what does steganography mean", "stega_encode"),
+    ("what is stega", "stega_encode"),
+    ("explain steganography to me", "stega_encode"),
+
     # metadata_view
     ("does this photo have my location in it", "metadata_view"),
     ("show me the metadata of this image", "metadata_view"),
@@ -67,6 +73,15 @@ TRAINING_DATA = [
     ("check exif", "metadata_view"),
     ("view metadata", "metadata_view"),
     ("check photo metadata", "metadata_view"),
+
+    # metadata/exif glossary (routes to the tool whose explanation covers it)
+    ("what is metadata", "metadata_view"),
+    ("what does metadata mean", "metadata_view"),
+    ("what is exif", "metadata_view"),
+    ("what does exif mean", "metadata_view"),
+    ("define metadata", "metadata_view"),
+    ("explain metadata to me", "metadata_view"),
+    ("what is exif data", "metadata_view"),
 
     # metadata_remove
     ("remove the location data from my photo", "metadata_remove"),
@@ -99,6 +114,8 @@ TRAINING_DATA = [
     ("send a message that disappears after one view", "share_note"),
     ("self destructing note", "share_note"),
     ("one time secret link", "share_note"),
+    ("what is a self destructing note", "share_note"),
+    ("what does ephemeral mean", "share_note"),
 
     # view_note
     ("I got a secret note link, how do I open it", "view_note"),
@@ -125,6 +142,14 @@ TRAINING_DATA = [
     ("how does this app protect my privacy", "general_help"),
     ("what should I use to protect my photos", "general_help"),
     ("guide me through the tools", "general_help"),
+    ("hi there", "general_help"),
+    ("hey", "general_help"),
+    ("what can this app do for me", "general_help"),
+    ("what tools are available here", "general_help"),
+    ("can you help me", "general_help"),
+    ("is this site safe to use", "general_help"),
+    ("is it safe to use this site", "general_help"),
+    ("how is my privacy protected here", "general_help"),
 ]
 
 # --- 2. RESPONSE CONTENT (plain-language: what it is, why it matters, how it works, safety) ---
@@ -192,9 +217,18 @@ RESPONSES = {
         "cta_label": None,
         "cta_path": None,
     },
+    "unclear": {
+        "title": "Not sure I follow",
+        "what": "I didn't quite catch what you're after — I can only help with things related to this toolkit.",
+        "why": None,
+        "how": "Try asking about one of these: hiding a message in a photo, viewing or removing hidden photo metadata (EXIF/GPS data), or sending a self-destructing note.",
+        "safety": None,
+        "cta_label": None,
+        "cta_path": None,
+    },
 }
 
-CONFIDENCE_THRESHOLD = 0.30
+CONFIDENCE_THRESHOLD = 0.28
 
 # --- 3. TRAIN (in-memory, once, at import) ---
 _texts = [t for t, _ in TRAINING_DATA]
@@ -215,7 +249,6 @@ def predict_intent(message):
     intent, confidence = classes[best_idx], float(probs[best_idx])
 
     if confidence < CONFIDENCE_THRESHOLD:
-        intent = "general_help"
-        confidence = float(probs[list(classes).index("general_help")])
+        return "unclear", confidence, RESPONSES["unclear"]
 
     return intent, confidence, RESPONSES[intent]
