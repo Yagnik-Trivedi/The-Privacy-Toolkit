@@ -33,7 +33,12 @@ CORS(app, resources={r"/api/*": {"origins": [
 ]}})
 
 DB_NAME = 'notes.db'
-# NO GLOBAL FILE LIMIT
+MAX_NOTE_CHARS = 5000
+app.config['MAX_CONTENT_LENGTH'] = 20 * 1024 * 1024  # 20MB request body cap (prevents OOM DoS via huge uploads)
+
+@app.errorhandler(413)
+def request_entity_too_large(e):
+    return jsonify({"error": "File too large. Maximum upload size is 20MB."}), 413
 
 # --- FIREBASE ADMIN SDK INITIALIZATION ---
 try:
@@ -118,6 +123,8 @@ def create_note():
     data = request.json
     if not data or 'content' not in data or not data['content']:
         return jsonify({"error": "No content provided"}), 400
+    if len(data['content']) > MAX_NOTE_CHARS:
+        return jsonify({"error": f"Note content exceeds {MAX_NOTE_CHARS} character limit."}), 400
     note_id = shortuuid.uuid()
     try:
         db = get_db()
