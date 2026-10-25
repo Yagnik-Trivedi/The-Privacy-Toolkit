@@ -1,25 +1,11 @@
-# Flask is our main web server framework
-Flask
-Flask-CORS
-
-# Firebase Admin SDK for user authentication
-firebase-admin
-
-# For Ephemeral Share
-shortuuid
-
-# --- For Steganography & Metadata ---
-
-# Pillow (PIL) is for image processing
-Pillow
-
-# Numpy is for fast image array manipulation
-numpy
-
-# PyCryptodome is for our AES encryption
-pycryptodome
-
-gunicorn
-
-# --- For the in-app guide assistant ---
-scikit-learn
+# Pinned so Render deploys are reproducible. Bump deliberately.
+Flask==3.1.3
+flask-cors==6.0.5
+Flask-Limiter==4.1.1
+firebase-admin==7.7.0
+shortuuid==1.0.13
+Pillow==12.3.0
+numpy==2.5.3
+pycryptodome==4.2.0
+scikit-learn==1.9.1
+gunicorn==26.2.0

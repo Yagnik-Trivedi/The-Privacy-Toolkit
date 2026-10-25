@@ -1,4 +1,7 @@
 User-agent: *
-Allow: /
+Disallow: /n/
+Disallow: /get-note/
+Disallow: /desk
+Disallow: /account
 
 Sitemap: https://theprivacytoolkit.netlify.app/sitemap.xml

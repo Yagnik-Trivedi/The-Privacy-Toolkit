@@ -3,7 +3,7 @@
 import { initializeApp } from "firebase/app";
 import { getAuth } from "firebase/auth";
 
-// TODO: Replace this with your own Firebase config object
+// Public web config (safe to ship). Analytics is not initialised: no getAnalytics() call.
 const firebaseConfig = {
   apiKey: "AIzaSyAxYD8_TppkPSh5fuioDfT9m2xA_bIWkK4",
   authDomain: "privacy-toolkit-6cf19.firebaseapp.com",

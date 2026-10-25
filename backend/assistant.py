@@ -232,7 +232,7 @@ GLOSSARY = {
         "how": "Every photo you take carries it by default. In this toolkit, the Metadata Viewer shows you exactly what's inside yours, and the Metadata Remover strips it out before you share.",
         "safety": None,
         "cta_label": "Check a photo's metadata",
-        "cta_path": "/metadata-view",
+        "cta_path": "/inspect",
     },
     "exif": {
         "aliases": ["exif", "exif data"],
@@ -242,7 +242,7 @@ GLOSSARY = {
         "how": "The Metadata Viewer reads the EXIF fields out of your photo and shows them in plain language; the Metadata Remover rebuilds the image without them.",
         "safety": None,
         "cta_label": "Check a photo's EXIF data",
-        "cta_path": "/metadata-view",
+        "cta_path": "/inspect",
     },
     "geotagging": {
         "aliases": ["geotagging", "geotagged", "geotag", "gps", "gps data", "location data", "coordinates"],
@@ -252,7 +252,7 @@ GLOSSARY = {
         "how": "The Metadata Viewer will show you the coordinates if a photo has them, and the Metadata Remover strips them out so you can share the picture safely.",
         "safety": None,
         "cta_label": "Remove location data from a photo",
-        "cta_path": "/metadata-remove",
+        "cta_path": "/inspect",
     },
     "steganography": {
         "aliases": ["steganography", "steganographic", "stegano", "stega"],
@@ -262,7 +262,7 @@ GLOSSARY = {
         "how": "This toolkit encrypts your text with your password first, then tucks it into the least significant bits of the image's pixels — a change far too small for anyone to see.",
         "safety": "Because the message is encrypted before it's hidden, even someone who suspects a hidden message can't read it without your password.",
         "cta_label": "Try hiding a message",
-        "cta_path": "/stega-encode",
+        "cta_path": "/hide",
     },
     "lsb": {
         "aliases": ["least significant bit", "lsb"],
@@ -272,7 +272,7 @@ GLOSSARY = {
         "how": "The encoder walks through the image's pixels and rewrites just that last bit of each colour value to spell out your encrypted message. The decoder reads those same bits back out.",
         "safety": None,
         "cta_label": "Try hiding a message",
-        "cta_path": "/stega-encode",
+        "cta_path": "/hide",
     },
     "encryption": {
         "aliases": ["encryption", "encrypted", "encrypt", "aes", "cipher", "pbkdf2"],
@@ -282,7 +282,7 @@ GLOSSARY = {
         "how": "This toolkit uses AES-GCM (a standard modern cipher) with your password stretched through PBKDF2 across 100,000 rounds, which makes guessing passwords slow and expensive for an attacker.",
         "safety": "The strength of all this rests on your password — a short or obvious one undoes the rest. There's also no password recovery: if you forget it, the message is gone.",
         "cta_label": "Try hiding an encrypted message",
-        "cta_path": "/stega-encode",
+        "cta_path": "/hide",
     },
     "ephemeral": {
         "aliases": ["ephemeral", "self destructing", "self-destructing", "burn after reading", "one time note", "one-time note", "disappearing message"],
@@ -292,7 +292,7 @@ GLOSSARY = {
         "how": "You paste your text, get a link back, and send that link to one person. Opening it shows the note once and deletes it in the same moment.",
         "safety": "Once read, it's gone for good — not recoverable, even by us. If a link says the note was already read, someone (or something that pre-opened the link) has already seen it.",
         "cta_label": "Send a self-destructing note",
-        "cta_path": "/share",
+        "cta_path": "/burn",
     },
     "digital_footprint": {
         "aliases": ["digital footprint", "data trail"],
@@ -302,7 +302,7 @@ GLOSSARY = {
         "how": "The tools here shrink two parts of that footprint: what your photos reveal about you, and how long your private messages stick around.",
         "safety": None,
         "cta_label": "See what your photos reveal",
-        "cta_path": "/metadata-view",
+        "cta_path": "/inspect",
     },
 }
 
@@ -329,7 +329,7 @@ RESPONSES = {
         "how": "It nudges the color values of pixels by the tiniest possible amount to spell out your message — a change far too small for the human eye to notice.",
         "safety": "Your message is encrypted with the password you choose before it's hidden, so even someone who suspects a hidden message can't read it without that password. The image is processed in memory and never stored on our servers.",
         "cta_label": "Try Steganography Encode",
-        "cta_path": "/stega-encode",
+        "cta_path": "/hide",
     },
     "stega_decode": {
         "title": "Steganography Decode",
@@ -338,7 +338,7 @@ RESPONSES = {
         "how": "It reads the same hidden pixel data back out of the image and decrypts it using the password that was used to hide it.",
         "safety": "You need the exact password used to encode the message — without it, the hidden data stays unreadable. Nothing is stored on our servers.",
         "cta_label": "Try Steganography Decode",
-        "cta_path": "/stega-decode",
+        "cta_path": "/reveal",
     },
     "metadata_view": {
         "title": "Metadata Viewer",
@@ -347,7 +347,7 @@ RESPONSES = {
         "how": "It reads the EXIF tags embedded in the file itself — nothing about the image content changes, it's just showing you what's already there.",
         "safety": "Read-only — your photo isn't modified or stored, we just show you what's inside it.",
         "cta_label": "Try Metadata Viewer",
-        "cta_path": "/metadata-view",
+        "cta_path": "/inspect",
     },
     "metadata_remove": {
         "title": "Metadata Remover",
@@ -356,7 +356,7 @@ RESPONSES = {
         "how": "It rebuilds the image from its raw pixel data only, leaving the hidden metadata fields out entirely.",
         "safety": "The cleaned photo is generated on the fly and sent straight back to you — it isn't kept on our servers.",
         "cta_label": "Try Metadata Remover",
-        "cta_path": "/metadata-remove",
+        "cta_path": "/inspect",
     },
     "share_note": {
         "title": "Ephemeral Share",
@@ -365,7 +365,7 @@ RESPONSES = {
         "how": "Your text is stored just long enough for one person to open the link once. The moment it's read, it's deleted from the database — permanently.",
         "safety": "Once read, the note is gone for good, even we can't see it again. Don't reuse the link — it only works once.",
         "cta_label": "Try Ephemeral Share",
-        "cta_path": "/share",
+        "cta_path": "/burn",
     },
     "view_note": {
         "title": "Reading a Shared Note",
@@ -447,3 +447,19 @@ def predict_intent(message):
         return "unclear", confidence, RESPONSES["unclear"]
 
     return intent, confidence, RESPONSES[intent]
+
+
+def suggest_alternatives(message, k=2):
+    """Top-k tool intents (with a CTA) for a 'did you mean' prompt."""
+    probs = _model.predict_proba([message])[0]
+    order = probs.argsort()[::-1]
+    out = []
+    for i in order:
+        intent = _model.classes_[i]
+        resp = RESPONSES.get(intent) or {}
+        if resp.get("cta_path") and resp.get("cta_label"):
+            out.append({"intent": intent, "label": resp.get("title") or resp["cta_label"],
+                        "cta_label": resp["cta_label"], "cta_path": resp["cta_path"]})
+        if len(out) >= k:
+            break
+    return out

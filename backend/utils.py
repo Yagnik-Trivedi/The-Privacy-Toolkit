@@ -33,105 +33,53 @@ def decrypt_bytes(packed_data, password):
         print("Decryption failed. Incorrect password or corrupted data.")
         return None
 
-# --- 2. STEGANOGRAPHY (ENCODER) (FAST NUMPY) ---
+# --- 2/3. STEGANOGRAPHY (LSB, VECTORISED) ---
+# Layout: 32-bit big-endian length header, then salt|nonce|tag|ciphertext,
+# one bit per RGB channel value in row-major order.
+# Our messages are at most 420 chars (UTF-8 worst case 4 bytes each) plus 48
+# bytes of crypto overhead, so anything declaring more is not one of ours.
+MAX_PAYLOAD_BYTES = 420 * 4 + 48
+
+def stega_capacity_bytes(width, height):
+    return (width * height * 3) // 8 - 4
+
 def stega_encode(image_file, message_str, password):
     try:
         encrypted_bytes = encrypt_bytes(message_str.encode('utf-8'), password)
         if encrypted_bytes is None:
             raise ValueError("Encryption failed.")
         img = Image.open(image_file)
-        message_length = len(encrypted_bytes)
-        length_bytes = struct.pack('>I', message_length)
-        data_to_embed = length_bytes + encrypted_bytes
-        data_len_bits = len(data_to_embed) * 8
+        payload = struct.pack('>I', len(encrypted_bytes)) + encrypted_bytes
         img_array = np.array(img.convert('RGB'))
-        height, width, channels = img_array.shape
-        total_capacity_bits = height * width * channels
-        if data_len_bits > total_capacity_bits:
-            raise ValueError(f"Message is too large for this image.")
-        data_index = 0
-        binary_data = ''.join(format(byte, '08b') for byte in data_to_embed)
-        for r in range(height):
-            for c in range(width):
-                for ch in range(channels):
-                    if data_index < data_len_bits:
-                        pixel = img_array[r, c, ch]
-                        img_array[r, c, ch] = (pixel & 0xFE) | int(binary_data[data_index])
-                        data_index += 1
-                    else:
-                        break
-                if data_index >= data_len_bits:
-                    break
-            if data_index >= data_len_bits:
-                break
-        return Image.fromarray(img_array, 'RGB'), "Image encoded successfully."
+        flat = img_array.reshape(-1)
+        bits = np.unpackbits(np.frombuffer(payload, dtype=np.uint8))
+        if bits.size > flat.size:
+            raise ValueError("Message is too large for this image.")
+        flat[:bits.size] = (flat[:bits.size] & 0xFE) | bits
+        return Image.fromarray(flat.reshape(img_array.shape), 'RGB'), "Image encoded successfully."
     except Exception as e:
         print(f"Stega Encode Error: {e}")
         return None, str(e)
 
-# --- 3. STEGANOGRAPHY (DECODER) (FAST NUMPY - CORRECTED) ---
 def stega_decode(image_file, password):
     try:
         img = Image.open(image_file)
-        img_array = np.array(img.convert('RGB'))
-        height, width, channels = img_array.shape
-        total_capacity_bits = height * width * channels
-        
-        binary_data = ""
-        bits_to_read = 32 # First, read the 32-bit (4-byte) length prefix
-        message_length_bytes = None
-        data_index = 0
-        
-        # --- 1. Extract the raw bytes ---
-        for r in range(height):
-            for c in range(width):
-                for ch in range(channels):
-                    if data_index < bits_to_read:
-                        binary_data += str(img_array[r, c, ch] & 1)
-                        data_index += 1
-                        
-                        if data_index == 32:
-                            length_bytes_list = [int(binary_data[i:i+8], 2) for i in range(0, 32, 8)]
-                            length_bytes = bytes(length_bytes_list)
-                            message_length_bytes = struct.unpack('>I', length_bytes)[0]
-                            
-                            bits_to_read = 32 + (message_length_bytes * 8)
-                            
-                            if bits_to_read > total_capacity_bits:
-                                raise ValueError("Corrupt header: Message length is larger than image capacity.")
-                    
-                    elif data_index < bits_to_read:
-                        binary_data += str(img_array[r, c, ch] & 1)
-                        data_index += 1
-                    else:
-                        break
-                
-                # === BUG FIX: Changed 'data_len_bits' to 'bits_to_read' ===
-                if data_index >= bits_to_read:
-                    break
-            # === BUG FIX: Changed 'data_len_bits' to 'bits_to_read' ===
-            if data_index >= bits_to_read:
-                break
-        
-        if message_length_bytes is None:
-            raise ValueError("No message found: Header incomplete.")
-        
-        if data_index < bits_to_read:
-             raise ValueError("No message found: Message data incomplete.")
-
-        # --- 2. Decrypt the raw bytes ---
-        message_binary = binary_data[32:]
-        byte_list = [int(message_binary[i:i+8], 2) for i in range(0, len(message_binary), 8)]
-        encrypted_bytes = bytes(byte_list)
-        
+        flat = np.array(img.convert('RGB')).reshape(-1)
+        if flat.size < 32:
+            raise ValueError("Image too small.")
+        length = struct.unpack('>I', np.packbits(flat[:32] & 1).tobytes())[0]
+        # Clamp to our own maximum, not the image capacity: an ordinary photo's
+        # low bits are noise and would otherwise declare a huge random length.
+        if length < 48 or length > MAX_PAYLOAD_BYTES:
+            raise ValueError("No message found.")
+        end = 32 + length * 8
+        if end > flat.size:
+            raise ValueError("No message found: data incomplete.")
+        encrypted_bytes = np.packbits(flat[32:end] & 1).tobytes()
         decrypted_bytes = decrypt_bytes(encrypted_bytes, password)
-        
         if decrypted_bytes is None:
             return None, "Incorrect password. Please try again."
-            
-        # 3. Decode from bytes to string
         return decrypted_bytes.decode('utf-8'), "Message decoded successfully."
-
     except (ValueError, struct.error) as e:
         print(f"Stega Decode ValueError: {e}")
         return None, "No secret message was found in this image."

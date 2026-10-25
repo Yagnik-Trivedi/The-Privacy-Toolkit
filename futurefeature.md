@@ -14,11 +14,11 @@ re-derive the reasoning, and points at the file to touch where that's known.
 If you only do five things, do these — they're the ones where the gap between
 what the site promises and what it does is widest.
 
-1. [ ] **Note expiry (TTL)** — §1.1
+1. [x] **Note expiry (TTL)** — §1.1
 2. [ ] **Verify where `notes.db` actually lives on Render** — §2.1
-3. [ ] **Rate limiting on the public endpoints** — §1.2
-4. [ ] **Public per-tool pages so Google has more than one page to index** — §3.1
-5. [ ] **Cap the decoder's declared message length** — §1.3
+3. [x] **Rate limiting on the public endpoints** — §1.2
+4. [x] **Public per-tool pages so Google has more than one page to index** — §3.1
+5. [x] **Cap the decoder's declared message length** — §1.3
 
 ---
 
@@ -398,6 +398,19 @@ makes the claim worth something.
 - **`P3`** Educational content — the glossary is the seed of a genuinely useful explainer site
 
 ---
+
+## Shipped in the REDACTED redesign (Oct 2026)
+
+- Full UI rebuild (Paper/Carbon themes, self-hosted fonts, no WebGL/GSAP, route-level code splitting).
+- 1.1 note expiry (1h/24h/7d) · 1.2 rate limiting (flask-limiter, in-memory) · 1.3 decoder length clamp · 1.4 vectorised LSB · 1.5 pixel limit on all image routes · 1.6 debug off by default · 1.7 pinned deps · 1.9 password reset + email verification · 1.10 security headers (netlify.toml).
+- 3.1 public tool pages · 3.2 per-page titles · 3.3 OG tags · 3.4 canonical · note pages noindex.
+- 4.3 "did you mean" alternatives · 4.4 feedback buttons (UI only, not logged).
+- 5.2 batch scrub (zip in browser) · 5.5 password strength + passphrase generator · 5.7 QR codes.
+- New: zero-knowledge burn notes (AES-GCM in the browser, key in the URL fragment).
+- 6.2–6.7 accessibility, mobile, clean-state copy, onboarding intent picker, bundle size, dead code.
+- 7.1 first tests (pytest) · 7.2 CI workflow · 8.1 privacy policy · 8.2 threat model page.
+
+Still open: 2.1 (is notes.db persistent on Render?), 2.3 Sentry, 4.1 miss logging, 5.1 on-device metadata, 5.3 PDF/Office, 5.6 note passphrase + read receipts, 1.8 Firebase console hardening.
 
 ## Notes
 

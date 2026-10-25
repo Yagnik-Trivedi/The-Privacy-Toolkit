@@ -2,23 +2,31 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="The Privacy Toolkit: Securely view, remove, and encrypt hidden metadata (EXIF data) from your photos and create self-destructing notes.">
-    <meta name="keywords" content="privacy, security, steganography, exif, metadata removal, self-destructing note, flask, react, netlify, render">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>The Privacy Toolkit — Share the photo, not the fine print</title>
+    <meta name="description" content="Free, open-source privacy tools: see and scrub the hidden location and device data in your photos, hide encrypted messages inside images, and send notes that self-destruct after one read." />
     <meta name="google-site-verification" content="FWwYkM7vBmOfv_lSajGkL34-Yn2RkdZDWZaMrclXl0M" />
-    <title>The Privacy Toolkit</title>
-    <!-- Blocking theme script: runs before paint to avoid flash of wrong theme -->
+    <meta name="referrer" content="no-referrer" />
+    <meta name="theme-color" content="#F2EFE7" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#12110E" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="canonical" href="https://theprivacytoolkit.netlify.app/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="The Privacy Toolkit" />
+    <meta property="og:title" content="Share the photo. Not the fine print." />
+    <meta property="og:description" content="Free tools to see what your photos give away and scrub it before you post." />
+    <meta property="og:url" content="https://theprivacytoolkit.netlify.app/" />
+    <meta property="og:image" content="https://theprivacytoolkit.netlify.app/og.png" />
+    <meta name="twitter:card" content="summary_large_image" />
     <script>
+      // Runs before paint so there's no flash of the wrong theme.
       (function () {
-        try {
-          var stored = localStorage.getItem('ptk-theme');
-          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-          var theme = stored ? stored : (prefersDark ? 'dark' : 'light');
-          document.documentElement.setAttribute('data-theme', theme);
-        } catch (e) {
-          document.documentElement.setAttribute('data-theme', 'dark');
-        }
+        var t;
+        try { t = localStorage.getItem('ptk-theme'); } catch (e) {}
+        if (t === 'dark') t = 'carbon';
+        if (t === 'light') t = 'paper';
+        if (t !== 'paper' && t !== 'carbon') t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'carbon' : 'paper';
+        document.documentElement.setAttribute('data-theme', t);
       })();
     </script>
   </head>

@@ -67,3 +67,5 @@ master_codebase.txt
 tree_utf8.txt
 tree.py
 tree.txt
+# Test cache
+.pytest_cache/
