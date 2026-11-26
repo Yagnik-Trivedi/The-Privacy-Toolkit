@@ -20,7 +20,6 @@ from utils import (
     meta_view,
     meta_remove
 )
-from assistant import predict_intent, suggest_alternatives
 # === 1. Import db_setup and run it ===
 from db_setup import init_db 
 
@@ -141,27 +140,6 @@ def check_image_resolution(file_stream):
 @limiter.exempt
 def health_check():
     return jsonify({"status": "ok"}), 200
-
-# --- GUIDE ASSISTANT (trained intent classifier, no LLM / no external calls) ---
-@app.route("/api/assistant", methods=['POST'])
-@limiter.limit("30 per minute")
-def handle_assistant():
-    data = request.json
-    message = (data or {}).get('message', '').strip()
-    if not message:
-        return jsonify({"error": "No message provided"}), 400
-    if len(message) > 500:
-        return jsonify({"error": "Message too long."}), 400
-
-    intent, confidence, response = predict_intent(message)
-    payload = {
-        "intent": intent,
-        "confidence": round(confidence, 3),
-        "response": response,
-    }
-    if intent == "unclear":
-        payload["alternatives"] = suggest_alternatives(message)
-    return jsonify(payload), 200
 
 # --- EPHEMERAL SHARE ROUTES (Tool 1) ---
 @app.route("/api/create-note", methods=['POST'])

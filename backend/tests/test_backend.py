@@ -78,12 +78,3 @@ def test_note_limits(client):
 def test_image_routes_need_auth(client):
     for path in ["/api/stega-encode", "/api/stega-decode", "/api/view-metadata", "/api/remove-metadata"]:
         assert client.post(path).status_code == 401
-
-
-@pytest.mark.parametrize("text,intent", [
-    ("how do I hide a secret message in a photo", "stega_encode"),
-    ("what is the capital of France", "out_of_scope"),
-])
-def test_assistant_routing(client, text, intent):
-    r = client.post("/api/assistant", json={"message": text})
-    assert r.get_json()["intent"] == intent

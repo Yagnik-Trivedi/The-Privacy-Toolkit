@@ -304,8 +304,6 @@ a.card:hover { border-color: var(--ink); }
 .app { display: grid; grid-template-columns: var(--rail) 1fr; min-height: 100vh; }
 .rail { position: sticky; top: 0; height: 100vh; border-right: 1px solid var(--rule); padding: 24px 0 16px; display: flex; flex-direction: column; gap: 20px; background: color-mix(in srgb, var(--bg-sunken) 35%, var(--bg)); }
 .rail .logo { padding: 0 20px; font-size: 20px; }
-.rail .ask { margin: 0 16px; justify-content: flex-start; }
-.rail .ask kbd { margin-left: auto; font: 500 11px var(--font-mono); color: var(--ink-3); }
 .rail nav { display: grid; }
 .navitem { display: flex; align-items: center; gap: 12px; padding: 12px 20px; text-decoration: none; font: 500 12px var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); border-left: 3px solid transparent; }
 .navitem:hover { color: var(--ink); background: var(--bg-raised); }
@@ -348,22 +346,6 @@ a.card:hover { border-color: var(--ink); }
 .tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--signal); }
 .divider { display: flex; align-items: center; gap: 12px; color: var(--ink-3); }
 .divider::before, .divider::after { content: ""; flex: 1; border-top: 1px solid var(--rule); }
-
-/* Guide palette */
-.scrim { position: fixed; inset: 0; z-index: 60; background: rgba(22, 21, 15, .45); display: grid; place-items: start center; padding-top: 10vh; animation: rise .15s ease-out; }
-.palette { width: min(640px, calc(100% - 32px)); max-height: 76vh; display: flex; flex-direction: column; background: var(--bg-raised); border: 1px solid var(--ink); box-shadow: var(--shadow-lift); }
-.palette header { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--rule); }
-.palette header input { flex: 1; border: 0; background: none; outline: none; font-size: 17px; min-height: 40px; }
-.palette .body { overflow-y: auto; padding: 16px; display: grid; gap: 14px; }
-.palette footer { padding: 10px 16px; border-top: 1px solid var(--rule); }
-.chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.chip { border: 1px solid var(--rule); background: var(--bg); padding: 8px 12px; cursor: pointer; font-size: 14px; border-radius: 2px; text-align: left; }
-.chip:hover { border-color: var(--ink); }
-.q { justify-self: end; background: var(--ink); color: var(--on-ink); padding: 8px 12px; max-width: 85%; font-size: 15px; }
-.gcard { border: 1px solid var(--rule); padding: 16px; display: grid; gap: 10px; background: var(--bg); }
-.gcard .sec .label { display: block; margin-bottom: 2px; }
-.gcard p { margin: 0; font-size: 15px; color: var(--ink-2); }
-.typing { display: flex; gap: 4px; } .typing span { width: 22px; height: 8px; background: var(--ink); animation: pulse 1s infinite; } .typing span:nth-child(2) { animation-delay: .15s; } .typing span:nth-child(3) { animation-delay: .3s; }
 
 /* Toast strip */
 .toast-strip { background: var(--ink) !important; color: var(--on-ink) !important; border-radius: 0 !important; font: 500 12px var(--font-mono) !important; letter-spacing: .05em; text-transform: uppercase; border-left: 4px solid var(--signal) !important; box-shadow: var(--shadow-lift) !important; }

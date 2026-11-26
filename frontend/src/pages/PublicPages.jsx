@@ -113,7 +113,6 @@ export function Privacy() {
           <tr><td>Photos you upload</td><td>To inspect, scrub, hide or reveal</td><td>Seconds, in memory only. Never stored.</td></tr>
           <tr><td>Hidden messages and passwords</td><td>To encrypt or decrypt</td><td>Never stored</td></tr>
           <tr><td>Burn notes</td><td>To deliver them once</td><td>Ciphertext only, until first read or expiry (max 7 days)</td></tr>
-          <tr><td>Guide questions</td><td>To answer them</td><td>Not stored</td></tr>
           <tr><td>Analytics and trackers</td><td>—</td><td>None</td></tr>
           <tr><td>Your activity ledger</td><td>Shown on your Desk</td><td>In your browser only. Clear it any time.</td></tr>
         </tbody>

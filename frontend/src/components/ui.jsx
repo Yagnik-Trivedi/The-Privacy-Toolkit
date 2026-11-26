@@ -6,6 +6,7 @@ import { useTheme } from '../lib/theme';
 import { useApiStatus, getWakingSince } from '../lib/apiStatus';
 import { strength, STRENGTH_LABEL, generatePassphrase } from '../lib/passphrase';
 import { toast } from 'react-hot-toast';
+import { PAGES, canonicalFor } from '../seo';
 
 export const MAX_MP = 10;
 export const MAX_BYTES = 20 * 1024 * 1024;
@@ -203,9 +204,18 @@ export function downloadBlob(url, filename) {
   document.body.appendChild(a); a.click(); a.remove();
 }
 
+function setHead(selector, attr, value) {
+  const el = document.querySelector(selector);
+  if (el) el.setAttribute(attr, value);
+}
+
 export function useTitle(title, { noindex } = {}) {
   useEffect(() => {
-    document.title = title ? `${title} · The Privacy Toolkit` : 'The Privacy Toolkit — Share the photo, not the fine print';
+    const path = window.location.pathname;
+    const seo = PAGES[path.length > 1 ? path.replace(/\/+$/, '') : '/'];
+    document.title = seo ? seo.title : title ? `${title} · The Privacy Toolkit` : PAGES['/'].title;
+    if (seo) setHead('meta[name="description"]', 'content', seo.description);
+    setHead('link[rel="canonical"]', 'href', canonicalFor(path));
     let tag = document.querySelector('meta[name="robots"]');
     if (noindex) {
       if (!tag) { tag = document.createElement('meta'); tag.name = 'robots'; document.head.appendChild(tag); }

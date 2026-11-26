@@ -1,11 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
-import { LayoutGrid, ScanSearch, ImageDown, KeyRound, Flame, Search, WifiOff } from 'lucide-react';
+import { LayoutGrid, ScanSearch, ImageDown, KeyRound, Flame, WifiOff } from 'lucide-react';
 import { Logo, ThemeSwitch, ApiPill } from './ui';
 import { useAuth } from '../lib/auth';
 import { useApiStatus } from '../lib/apiStatus';
 import { pingHealth } from '../lib/api';
-import Guide from './Guide';
 
 export function PublicTop() {
   const { currentUser } = useAuth();
@@ -80,17 +79,9 @@ function Avatar({ user }) {
 export function AppShell() {
   const { currentUser } = useAuth();
   const status = useApiStatus();
-  const [guide, setGuide] = useState(false);
   const loc = useLocation();
 
   useEffect(() => { pingHealth(); }, []);
-  useEffect(() => {
-    const onKey = (e) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setGuide((g) => !g); }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, []);
   useEffect(() => { window.scrollTo(0, 0); }, [loc.pathname]);
 
   return (
@@ -98,9 +89,6 @@ export function AppShell() {
       <a href="#main" className="sr-only">Skip to content</a>
       <aside className="rail" aria-label="App navigation">
         <Logo to="/desk" />
-        <button type="button" className="btn outline ask" onClick={() => setGuide(true)}>
-          <Search size={16} /> Ask the guide <kbd>⌘K</kbd>
-        </button>
         <nav>
           {NAV.map(({ to, label, icon: Icon }) => ( // eslint-disable-line no-unused-vars
             <NavLink key={to} to={to} className={({ isActive }) => `navitem ${isActive ? 'active' : ''}`}>
@@ -125,7 +113,6 @@ export function AppShell() {
         <header className="mtop">
           <Logo to="/desk" />
           <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-            <button type="button" className="btn ghost" onClick={() => setGuide(true)} aria-label="Ask the guide"><Search size={18} /> Ask</button>
             <Link to="/account" aria-label="Account"><Avatar user={currentUser} /></Link>
           </div>
         </header>
@@ -146,7 +133,6 @@ export function AppShell() {
         ))}
       </nav>
 
-      {guide && <Guide onClose={() => setGuide(false)} />}
     </div>
   );
 }

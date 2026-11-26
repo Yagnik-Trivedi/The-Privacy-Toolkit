@@ -9,6 +9,10 @@ re-derive the reasoning, and points at the file to touch where that's known.
 
 ---
 
+> **Nov 2026:** the newest plan lives in **§10 (ranked next features)** and
+> **§11 (getting found on Google)**. Most of §1–§8 shipped in the redesign — see
+> "Shipped" near the end.
+
 ## Start here (the short list)
 
 If you only do five things, do these — they're the ones where the gap between
@@ -202,11 +206,17 @@ subdomain's reputation.
 
 ---
 
-## 4. The Guide Assistant
+## 4. The Guide Assistant — REMOVED (Nov 2026)
 
-Current state: TF-IDF + logistic regression over ~230 hand-written examples, 10
+Removed from the site: `Guide.jsx`, the ⌘K shortcut, `/api/assistant`,
+`backend/assistant.py` and the scikit-learn dependency (which also shortens
+Render cold starts). The public tool pages and the How it works page now do the
+explaining. Items 4.1–4.6 and 5.4 are retired; kept below only as a record in
+case a guide ever comes back.
+
+Was: TF-IDF + logistic regression over ~230 hand-written examples, 10
 intents, an 8-term glossary with exact term matching, and an `out_of_scope`
-firewall. No LLM, no external calls, trains in-memory at import.
+firewall. No LLM, no external calls, trained in-memory at import.
 
 ### 4.1 Log the misses `P0` `S`
 Every `unclear` / `unknown_term` / `out_of_scope` hit is a real person asking
@@ -411,6 +421,152 @@ makes the claim worth something.
 - 7.1 first tests (pytest) · 7.2 CI workflow · 8.1 privacy policy · 8.2 threat model page.
 
 Still open: 2.1 (is notes.db persistent on Render?), 2.3 Sentry, 4.1 miss logging, 5.1 on-device metadata, 5.3 PDF/Office, 5.6 note passphrase + read receipts, 1.8 Firebase console hardening.
+
+## 10. Next features — ranked build order (Nov 2026)
+
+Do them in this order. The ranking favours: things that run **in the browser**
+(stronger privacy claim, no load on the free-tier server), things people search
+for (each one is also a new public page for SEO), and small before large.
+
+Already shipped from the earlier wish-list, so not repeated here: encrypted
+burn notes (zero-knowledge), passphrase generator, batch scrubbing, QR codes.
+
+### 10.1 On-device photo processing `P0` `L`  *(= 5.1, promoted)*
+Read and strip EXIF in the browser instead of uploading. Do this **first**: every
+photo/video feature below then inherits "your file never leaves your device",
+which is the single most persuasive sentence this site can say. Libraries:
+`exifr` (read) + re-encode via Canvas or byte-level segment removal for JPEG
+(keeps quality; Canvas re-encode loses some). Keep the server path as fallback
+for HEIC until the browser one handles it.
+
+### 10.2 Link cleaner `P0` `S`  *(new)*
+Paste a URL, get it back without tracking parameters (`utm_*`, `fbclid`, `gclid`,
+`igshid`, `si`, `mc_eid`, …) and without redirect wrappers. 100% client-side,
+an afternoon of work, and people search for exactly this ("remove tracking from
+link"). Cheapest new public page with real search demand.
+
+### 10.3 Redact: blur faces, plates & black out text `P1` `M`  *(merges "face/plate blur" + new "screenshot redactor")*
+One tool: draw boxes, or auto-detect faces, and apply a **solid fill** (not blur
+for text — blurred text can sometimes be reconstructed; say so in the UI). Then
+strip metadata on export. Face detection can run in the browser
+(MediaPipe/face-api). Very practical for screenshots of chats, bank pages, kids
+and protest photos.
+
+### 10.4 AI content checker `P1` `M`  *(your #11)*
+Upload an image/video → report whether it carries **C2PA Content Credentials**,
+generator tags in EXIF/XMP (e.g. "Made with …", `DigitalSourceType:
+trainedAlgorithmicMedia`), or known AI-tool metadata. Natural fit inside
+Inspect, since it's the same metadata parsing. Be honest in the copy: *absence
+of a marker does not prove a file is real* — metadata is easy to strip, and
+invisible watermarks like SynthID can't be read without the vendor's detector.
+(We deliberately do **not** build watermark *removal* — see 10.13.)
+
+### 10.5 Video metadata viewer & scrubber `P1` `M–L`  *(from wish-list)*
+Phone videos carry GPS, device and timestamps too. Server option: `ffmpeg
+-map_metadata -1 -c copy` (no re-encode, fast, lossless) — needs a size cap and
+the ffmpeg binary on Render. Browser option: `ffmpeg.wasm` (~30 MB download,
+slow on phones). Start server-side with a 100 MB cap; revisit once 10.1's
+on-device approach is proven.
+
+### 10.6 File vault: encrypt any file + hash checker `P1` `S–M`  *(merges two wish-list items)*
+Encrypt/decrypt any file in the browser with a password (Web Crypto, AES-GCM,
+same PBKDF2 settings as stega), output a `.ptk` file. Same page: SHA-256 of a
+file to verify downloads weren't tampered with. Zero server involvement.
+
+### 10.7 Photo exposure report `P2` `M`  *(merges "privacy score" + "reverse-image tips")*
+After Inspect: a plain report card — location on a small map, device, time,
+faces detected, AI markers (10.4) — with a score and "fix it" buttons that jump
+to Scrub/Redact. Add a short section on how to check if the photo is already
+public (reverse image search links). Shareable, good for word of mouth.
+
+### 10.8 Sensitive-text scanner `P2` `S`  *(new)*
+Paste text before sending it anywhere; it highlights emails, phone numbers,
+card numbers, IBANs, API keys/tokens, addresses — all regex, all in the browser,
+with a one-click "mask these" button. Practical for devs pasting logs and for
+anyone pasting into AI chatbots.
+
+### 10.9 Password breach check `P2` `S`  *(new)*
+Check whether a password appears in known breaches using the Have I Been Pwned
+range API with k-anonymity (only the first 5 chars of the SHA-1 hash leave the
+browser — never the password). Pairs with the existing passphrase generator.
+
+### 10.10 Install as an app + "Share to Privacy Toolkit" `P2` `M`  *(new)*
+Make it a PWA with a Web Share Target so on Android you can pick a photo in the
+gallery → Share → Privacy Toolkit → it opens already scrubbed. Removes every
+step between "I want to send this" and "clean copy". Biggest mobile UX win.
+
+### 10.11 Secure file drop `P2` `L`  *(new; extends burn notes)*
+Burn notes, but for files: encrypted in the browser, downloadable once, then
+deleted. **Blocked on 2.1** — needs real persistent storage (object storage,
+e.g. Cloudflare R2 / Supabase Storage free tiers), not Render's disk.
+
+### 10.12 PDF & Office metadata `P2` `M`  *(= 5.3)*
+Author, company, revision history, tracked changes, comments. `pdf-lib` can do
+PDFs in the browser; `.docx` is a zip of XML, also doable client-side.
+
+### 10.13 Video steganography & AI-watermark removal — **not doing** `P3`
+- *Video stega:* every platform re-encodes video, which destroys hidden data, so
+  it only works for files sent directly. Low value for the effort; revisit only
+  on demand.
+- *AI watermark remover:* rejected on purpose. Those marks exist to disclose
+  AI-generated media; removing them breaks most generators' terms and, in some
+  jurisdictions, AI-labelling/deepfake rules, and it would undercut the trust a
+  privacy tool depends on. 10.4 (the checker) is the on-brand version.
+
+---
+
+## 11. Getting found on Google
+
+**Why it wasn't showing up (diagnosed Nov 2026):**
+1. **Every page declared the homepage as its canonical.** `index.html`
+   hardcoded `<link rel="canonical" href="/">`, and as a single-page app every
+   URL was served that same HTML — so Google was told `/tools/metadata` etc.
+   were duplicates of `/` and folded them away. **Fixed:** `src/seo.js` holds
+   per-page titles/descriptions; a small Vite step writes a real
+   `dist/<route>/index.html` per public page with its own title, description,
+   canonical and OG tags; `useTitle` keeps them right on in-app navigation.
+2. **Titles didn't contain what people search for.** "Share the photo, not the
+   fine print" is good branding, but nobody types it. **Fixed:** titles now lead
+   with the search phrase ("Remove EXIF & GPS Location Data from Photos …").
+3. Added `WebApplication` structured data so Google understands what the site is.
+
+**Realistic expectations.** Searching the exact name "The Privacy Toolkit"
+should reach page 1 within days to a few weeks once re-crawled. Generic terms
+("remove metadata from photo") are competitive — established sites hold those
+spots, so page 1 there takes months, content and links, not just keywords. The
+`<meta name="keywords">` tag is ignored by Google, so it's not worth adding.
+
+### 11.1 After this deploy — do once `P0` `S`
+- Search Console → **Sitemaps**: resubmit `sitemap.xml`.
+- Search Console → **URL Inspection** each of the 6 public URLs → "Request indexing".
+- Add the site to **Bing Webmaster Tools** (import from Search Console; also feeds DuckDuckGo).
+
+### 11.2 Backlinks `P0` `S`
+A brand-new site with zero links ranks for almost nothing. Free and quick:
+GitHub repo "website" field + README link, Product Hunt, AlternativeTo (list it
+as an alternative to known EXIF removers), a post in r/privacy /
+r/privacytoolsIO-style communities, Hacker News "Show HN". Each one is also real
+traffic.
+
+### 11.3 Custom domain `P1` `S`  *(= 3.5)*
+A real domain (e.g. `privacytoolkit.app`) ranks and earns links better than a
+`*.netlify.app` subdomain. Set it as primary in Netlify, then update `SITE` in
+`src/seo.js`, `sitemap.xml`, `robots.txt` and Search Console.
+
+### 11.4 Answer-style guide pages `P1` `M`
+Short pages that target real questions and link into the tools: "How to remove
+location from a photo on iPhone", "…on Android", "Does WhatsApp remove photo
+metadata?", "How to send a password securely". These are what people actually
+search; each new tool in §10 gets one too. Add each to `PAGES` in `src/seo.js`
+and to `sitemap.xml`.
+
+### 11.5 Full prerender of page content `P2` `M`
+The per-route HTML now has the right `<head>`, but the body is still empty until
+JavaScript runs. Google renders JS (with delay); Bing and link previews mostly
+don't. Prerendering the public pages' content (e.g. `vite-react-ssg`, or a
+Puppeteer step at build) removes that gap.
+
+---
 
 ## Notes
 

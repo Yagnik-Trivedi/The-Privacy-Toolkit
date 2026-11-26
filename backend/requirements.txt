@@ -7,5 +7,4 @@ shortuuid==1.0.13
 Pillow==12.3.0
 numpy==2.5.3
 pycryptodome==4.2.0
-scikit-learn==1.9.1
 gunicorn==26.2.0
