@@ -1,8 +1,6 @@
 import sqlite3
 
-DB_NAME = 'notes.db'
-
-def init_db(db_name=DB_NAME):
+def init_db(db_name):
     """
     Connects to the DB and creates the 'notes' table if it doesn't exist.
     This is safe to run every time the server starts.
@@ -39,8 +37,3 @@ def init_db(db_name=DB_NAME):
 
     except sqlite3.Error as e:
         print(f"An error occurred during database initialization: {e}")
-
-if __name__ == '__main__':
-    # This allows you to still run 'python db_setup.py' locally
-    # to test it if you want.
-    init_db()

@@ -1,11 +1,9 @@
-import os
 import struct
-from PIL import Image, ExifTags
+from PIL import Image
 import numpy as np # MUST use NumPy
 import hashlib
 from Crypto.Cipher import AES
 from Crypto.Random import get_random_bytes
-import io
 
 # --- 1. CRYPTOGRAPHY HELPERS ---
 def encrypt_bytes(data_bytes, password):
@@ -86,69 +84,3 @@ def stega_decode(image_file, password):
     except Exception as e:
         print(f"Stega Decode Error: {e}")
         return None, "Decoding failed. The file may be corrupt."
-
-# --- 4. METADATA VIEWER (No changes) ---
-def _convert_gps_to_decimal(dms, ref):
-    try:
-        degrees = float(dms[0]); minutes = float(dms[1]); seconds = float(dms[2])
-        decimal = degrees + (minutes / 60.0) + (seconds / 3600.0)
-        if ref in ['S', 'W']:
-            decimal = -decimal
-        return decimal
-    except Exception:
-        return None
-def meta_view(image_file):
-    try:
-        img = Image.open(image_file)
-        human_readable_data = {}
-        if hasattr(img, '_getexif'):
-            exif_data = img._getexif()
-            if exif_data:
-                exif_tags = ExifTags.TAGS
-                gps_tags = ExifTags.GPSTAGS
-                for tag_id, value in exif_data.items():
-                    tag = exif_tags.get(tag_id, tag_id)
-                    if tag == "GPSInfo" and value:
-                        try:
-                            gps_data = {}
-                            for t in value:
-                                sub_tag = gps_tags.get(t, t)
-                                gps_data[sub_tag] = value[t]
-                            lat = _convert_gps_to_decimal(gps_data['GPSLatitude'], gps_data['GPSLatitudeRef'])
-                            lon = _convert_gps_to_decimal(gps_data['GPSLongitude'], gps_data['GPSLongitudeRef'])
-                            if lat is not None and lon is not None:
-                                human_readable_data["Latitude"] = f"{lat:.6f}"
-                                human_readable_data["Longitude"] = f"{lon:.6f}"
-                        except Exception as e:
-                            print(f"GPS Parsing Error: {e}")
-                            human_readable_data["GPS Info"] = "Incomplete or corrupt"
-                    val_str = str(value).strip()
-                    if val_str:
-                        if tag == "DateTimeOriginal": human_readable_data["Date Taken"] = val_str
-                        elif tag == "Make": human_readable_data["Camera Make"] = val_str
-                        elif tag == "Model": human_readable_data["Camera Model"] = val_str
-                        elif tag == "Software": human_readable_data["Software"] = val_str
-        if not human_readable_data:
-            return {}, "No sensitive metadata found."
-        return human_readable_data, "Metadata read successfully."
-    except Exception as e:
-        print(f"Metadata read error: {e}")
-        return None, "Could not read metadata. File may be unsupported."
-
-# --- 5. METADATA REMOVER (No changes) ---
-def meta_remove(image_file):
-    try:
-        img = Image.open(image_file)
-        if not hasattr(img, '_getexif') or not img._getexif():
-            return None, "Image already clean. No metadata found."
-        pixel_data = img.tobytes()
-        if img.mode == 'P': 
-            palette = img.getpalette()
-            clean_img = Image.frombytes(img.mode, img.size, pixel_data)
-            clean_img.putpalette(palette)
-        else:
-            clean_img = Image.frombytes(img.mode, img.size, pixel_data)
-        return clean_img, "Metadata scrubbed successfully."
-    except Exception as e:
-        print(f"Scrubbing error: {e}")
-        return None, str(e)

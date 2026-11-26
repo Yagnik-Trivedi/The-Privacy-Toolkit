@@ -76,5 +76,5 @@ def test_note_limits(client):
 
 
 def test_image_routes_need_auth(client):
-    for path in ["/api/stega-encode", "/api/stega-decode", "/api/view-metadata", "/api/remove-metadata"]:
+    for path in ["/api/stega-encode", "/api/stega-decode"]:
         assert client.post(path).status_code == 401

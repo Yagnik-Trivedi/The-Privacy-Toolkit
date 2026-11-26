@@ -2,7 +2,7 @@ import os
 import sqlite3
 import firebase_admin
 import io
-import shortuuid
+import secrets
 import json
 import time
 from firebase_admin import credentials, auth
@@ -17,8 +17,6 @@ from flask_limiter.util import get_remote_address
 from utils import (
     stega_encode,
     stega_decode,
-    meta_view,
-    meta_remove
 )
 # === 1. Import db_setup and run it ===
 from db_setup import init_db 
@@ -27,7 +25,8 @@ from db_setup import init_db
 app = Flask(__name__)
 
 # === 2. Run the database setup function ===
-init_db(os.environ.get('NOTES_DB', 'notes.db'))
+DB_NAME = os.environ.get('NOTES_DB', 'notes.db')
+init_db(DB_NAME)
 
 CORS(app, resources={r"/api/*": {"origins": [
     "http://localhost:5173", 
@@ -36,7 +35,6 @@ CORS(app, resources={r"/api/*": {"origins": [
     "http://localhost:4173",
 ]}})
 
-DB_NAME = os.environ.get('NOTES_DB', 'notes.db')
 # Notes arrive encrypted in the browser (AES-GCM, base64), so the stored
 # payload is larger than the 5,000-character plaintext limit the UI enforces.
 MAX_NOTE_CHARS = 5000
@@ -159,7 +157,7 @@ def create_note():
         ttl = DEFAULT_NOTE_TTL
     now = int(time.time())
     expires_at = now + ttl
-    note_id = shortuuid.uuid()
+    note_id = secrets.token_urlsafe(16)
     try:
         db = get_db()
         # Sweep expired notes on every write: no cron or worker needed.
@@ -259,47 +257,6 @@ def handle_stega_decode():
         return jsonify({"error": status_msg}), 400
     
     return jsonify({"message": message}), 200
-
-# --- METADATA VIEWER (Tool 4) ---
-@app.route("/api/view-metadata", methods=['POST'])
-@check_auth
-@limiter.limit("20 per minute")
-def handle_view_metadata():
-    if 'file' not in request.files:
-        return jsonify({"error": "No file part"}), 400
-    file = request.files['file']
-    is_safe, error_msg = check_image_resolution(file.stream)
-    if not is_safe:
-        return jsonify({"error": error_msg}), 413
-    metadata, status_msg = meta_view(file.stream)
-    if metadata is None:
-        return jsonify({"error": status_msg}), 400
-    return jsonify(metadata), 200
-
-# --- METADATA REMOVER (Tool 5) ---
-@app.route("/api/remove-metadata", methods=['POST'])
-@check_auth
-@limiter.limit("20 per minute")
-def handle_remove_metadata():
-    if 'file' not in request.files:
-        return jsonify({"error": "No file part"}), 400
-    file = request.files['file']
-    is_safe, error_msg = check_image_resolution(file.stream)
-    if not is_safe:
-        return jsonify({"error": error_msg}), 413
-    img, status_msg = meta_remove(file.stream)
-    if img is None:
-        return jsonify({"message": status_msg}), 200
-    out_memory_file = io.BytesIO()
-    img_format = file.content_type.split('/')[-1].upper()
-    if img_format not in ['PNG', 'JPEG', 'JPG', 'WEBP', 'GIF']:
-        img_format = 'PNG' 
-    if img.mode == 'P' and img_format == 'PNG':
-        img.save(out_memory_file, format='PNG', transparency=img.info.get('transparency'))
-    else:
-        img.save(out_memory_file, format=img_format)
-    out_memory_file.seek(0)
-    return send_file(out_memory_file, mimetype=file.content_type, as_attachment=True, download_name=f"scrubbed_{os.path.basename(file.filename or 'image')}")
 
 # --- MAIN RUNNER ---
 if __name__ == '__main__':
