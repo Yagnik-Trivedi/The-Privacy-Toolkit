@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Eye, Download } from 'lucide-react';
-import { api, errorMessage } from '../lib/api';
+import { readMeta, scrub } from '../lib/exif';
 import { addLedger } from '../lib/ledger';
-import { DropZone, Frame, Disclosure, WakeStrip, Stamp, Tag, Redact, FieldRow, loadImage, downloadBlob, useTitle } from '../components/ui';
+import { DropZone, Frame, Disclosure, Stamp, Tag, Redact, FieldRow, loadImage, downloadBlob, useTitle } from '../components/ui';
 
 const GROUPS = [
   ['Location', ['Latitude', 'Longitude', 'GPS Info'], 'Anyone with the file can see where it was taken.'],
@@ -24,11 +24,8 @@ function humanDate(v) {
 const scrubName = (name) => `scrubbed_${name}`;
 
 async function scrubOne(file) {
-  const fd = new FormData();
-  fd.append('file', file);
-  const res = await api.post('/remove-metadata', fd, { responseType: 'blob' });
-  if (res.data.type === 'application/json') return { clean: true };
-  return { blob: res.data };
+  if (!Object.keys(await readMeta(file)).length) return { clean: true };
+  return { blob: await scrub(file) };
 }
 
 function Report({ meta, revealed, setRevealed, scrubbed }) {
@@ -69,11 +66,10 @@ function Single({ img, reset }) {
   const read = async () => {
     setState('reading'); setError('');
     try {
-      const fd = new FormData(); fd.append('file', img.file);
-      const { data } = await api.post('/view-metadata', fd);
+      const data = await readMeta(img.file);
       setMeta(data); setState('read');
       addLedger(`Inspected ${img.file.name} · ${Object.keys(data).length ? 'exposed' : 'clean'}`);
-    } catch (e) { setError(await errorMessage(e)); setState('idle'); }
+    } catch (e) { setError(e.message || 'Could not read this file.'); setState('idle'); }
   };
   const scrub = async () => {
     setState('scrubbing'); setError('');
@@ -84,7 +80,7 @@ function Single({ img, reset }) {
       setResult(url); setState('done');
       downloadBlob(url, scrubName(img.file.name));
       addLedger(`Scrubbed ${img.file.name}`);
-    } catch (e) { setError(await errorMessage(e)); setState('read'); }
+    } catch (e) { setError(e.message || 'Could not scrub this file.'); setState('read'); }
   };
 
   // Read the metadata as soon as a photo is loaded.
@@ -97,8 +93,7 @@ function Single({ img, reset }) {
     <div className="tool-grid">
       <div className="tool-form">
         <Frame img={img} onRemove={reset} />
-        <Disclosure>Processed in memory on our server · never stored · deleted when the response is sent</Disclosure>
-        <WakeStrip />
+        <Disclosure mode="device">Processed on your device · this photo is never uploaded</Disclosure>
         {error && <p className="err" role="alert">{error} <button type="button" className="link" onClick={meta ? scrub : read}>Retry</button></p>}
         <div className="actions">
           {meta && !clean && state !== 'done' && (
@@ -172,8 +167,7 @@ function Batch({ imgs, reset }) {
           </Frame>
         ))}
       </div>
-      <Disclosure>Processed in memory on our server, one at a time · never stored · zipped in your browser</Disclosure>
-      <WakeStrip />
+      <Disclosure mode="device">Processed on your device, one at a time · nothing is uploaded</Disclosure>
       <div className="actions">
         {zipUrl
           ? <><Stamp tone="safe">Scrubbed</Stamp><button type="button" className="btn lg" onClick={() => downloadBlob(zipUrl, 'scrubbed-photos.zip')}><Download size={18} />Download .zip</button></>

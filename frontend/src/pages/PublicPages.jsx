@@ -7,7 +7,7 @@ const TOOLS = {
     intro: 'Every phone photo carries hidden notes called EXIF metadata: where it was taken, on what device and exactly when. Inspect & Scrub shows you those notes and strips them before you share.',
     risk: ['Latitude 21.1702° N, longitude 72.8311° E: accurate to a few metres, often your front door.', 'Camera iPhone 14 Pro, software iOS 18.6: links your photos to each other and to you.', 'Taken Friday 19:42: reveals routines, like when you are home.'],
     steps: ['Sign in and open Inspect & Scrub.', 'Drop a photo. You get an exposure report; location stays hidden until you choose to look.', 'Press “Scrub all & download” to get a clean copy with the same pixels.'],
-    how: 'We read the EXIF block with Pillow on our server, in memory. Scrubbing rebuilds the image from its pixels alone, so no metadata survives, then sends it straight back. Nothing is written to disk.',
+    how: 'Everything happens in your browser: the photo is never uploaded. We read the EXIF block on your device, and scrubbing redraws the image from its pixels alone, so no metadata survives.',
     limits: ['Scrubbing removes EXIF only. The picture itself can still give away a place (a street sign, a view from a window).', 'Most social networks strip EXIF on upload anyway, but email, chat “document” sends and cloud links usually keep it.', 'HEIC and RAW files aren’t supported yet; export to JPG first.'],
   },
   steganography: {
@@ -65,7 +65,11 @@ export function HowItWorks() {
       <h1 className="display-l">How it works, <em>honestly.</em></h1>
       <p className="body-l">What happens to your data in each tool, what we use to protect it, and what this toolkit does not protect against.</p>
 
-      <h2>Inspect & Scrub, Hide, Reveal</h2>
+      <h2>Inspect & Scrub</h2>
+      <div className="flow"><div>Your photo</div><div className="dark">Your browser · never uploaded</div><div>Clean copy</div></div>
+      <p>Metadata is read and removed on your device. Scrubbing redraws the picture from its pixels alone and saves a fresh file, so nothing else survives. The photo never reaches our server.</p>
+
+      <h2>Hide, Reveal</h2>
       <div className="flow"><div>Your browser</div><div>HTTPS</div><div className="dark">Our server · in memory only</div><div>Back to you</div></div>
       <p>The image is processed in memory by our Flask server and the result is returned in the same response. It is never written to disk and never logged. Images are limited to 10 megapixels and 20 MB.</p>
 
@@ -92,7 +96,7 @@ export function HowItWorks() {
           <li>Scrubbing metadata doesn’t hide what’s visible in the picture itself.</li>
           <li>A weak password undoes strong encryption.</li>
           <li>Anyone with a burn-note link can open it once. We can’t tell who.</li>
-          <li>The image tools trust our server while they run. If you can’t, don’t upload.</li>
+          <li>Hide and Reveal trust our server while they run. If you can’t, don’t upload.</li>
         </ul>
       </div>
       <p style={{ marginTop: 32 }}>The code is open: <a href="https://github.com/Yagnik-Trivedi/The-Privacy-Toolkit" target="_blank" rel="noopener noreferrer">read it on GitHub</a>.</p>
@@ -110,7 +114,7 @@ export function Privacy() {
         <thead><tr><th>Data</th><th>Why</th><th>How long</th></tr></thead>
         <tbody>
           <tr><td>Your email (and Google name, if you use Google sign-in)</td><td>To sign you in, via Firebase Authentication</td><td>Until you delete your account</td></tr>
-          <tr><td>Photos you upload</td><td>To inspect, scrub, hide or reveal</td><td>Seconds, in memory only. Never stored.</td></tr>
+          <tr><td>Photos you upload</td><td>To hide or reveal a message (Inspect &amp; Scrub runs on your device and uploads nothing)</td><td>Seconds, in memory only. Never stored.</td></tr>
           <tr><td>Hidden messages and passwords</td><td>To encrypt or decrypt</td><td>Never stored</td></tr>
           <tr><td>Burn notes</td><td>To deliver them once</td><td>Ciphertext only, until first read or expiry (max 7 days)</td></tr>
           <tr><td>Analytics and trackers</td><td>—</td><td>None</td></tr>

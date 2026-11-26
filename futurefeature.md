@@ -432,6 +432,8 @@ Already shipped from the earlier wish-list, so not repeated here: encrypted
 burn notes (zero-knowledge), passphrase generator, batch scrubbing, QR codes.
 
 ### 10.1 On-device photo processing `P0` `L`  *(= 5.1, promoted)*
+**✅ Shipped (Nov 2026):** Inspect & Scrub reads EXIF with `exifr` and scrubs via canvas re-encode (`frontend/src/lib/exif.js`); no upload. Hide/Reveal still server-side. Lossless JPEG segment stripping left as an upgrade.
+
 Read and strip EXIF in the browser instead of uploading. Do this **first**: every
 photo/video feature below then inherits "your file never leaves your device",
 which is the single most persuasive sentence this site can say. Libraries:
