@@ -3,8 +3,18 @@ import react from '@vitejs/plugin-react'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { PAGES, canonicalFor } from './src/seo.js'
+import { TOOLS } from './src/toolsContent.js'
 
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
+const list = (tag, items) => `<${tag}>${items.map((i) => `<li>${esc(i)}</li>`).join('')}</${tag}>`
+
+// Readable body for crawlers. React's createRoot replaces it on load.
+function body(path, { title, description }) {
+  const t = TOOLS[path.replace('/tools/', '')]
+  const nav = '<p><a href="/">Home</a> · <a href="/tools/metadata">Remove photo metadata</a> · <a href="/tools/steganography">Hide a message in an image</a> · <a href="/tools/burn-notes">Self-destructing notes</a> · <a href="/how-it-works">How it works</a> · <a href="/privacy">Privacy</a></p>'
+  if (!t) return `<main><h1>${esc(title)}</h1><p>${esc(description)}</p>${nav}</main>`
+  return `<main><h1>${esc(t.h1)}</h1><p>${esc(t.intro)}</p><h2>What's at risk</h2>${list('ul', t.risk)}<h2>How to use it</h2>${list('ol', t.steps)}<h2>How it works</h2><p>${esc(t.how)}</p><h2>Limits you should know</h2>${list('ul', t.limits)}${nav}</main>`
+}
 
 // After the build, write dist/<route>/index.html for each public page with its
 // own title, description and canonical. Netlify serves these static files
@@ -16,7 +26,8 @@ function seoPages() {
     closeBundle() {
       const dist = join(import.meta.dirname, 'dist')
       const shell = readFileSync(join(dist, 'index.html'), 'utf8')
-      for (const [path, { title, description }] of Object.entries(PAGES)) {
+      for (const [path, page] of Object.entries(PAGES)) {
+        const { title, description } = page
         const url = canonicalFor(path)
         const html = shell
           .replace(/<title>[^<]*<\/title>/, `<title>${esc(title)}</title>`)
@@ -25,6 +36,7 @@ function seoPages() {
           .replace(/(<meta property="og:title" content=")[^"]*/, `$1${esc(title)}`)
           .replace(/(<meta property="og:description" content=")[^"]*/, `$1${esc(description)}`)
           .replace(/(<meta property="og:url" content=")[^"]*/, `$1${url}`)
+          .replace('<div id="root"></div>', `<div id="root">${body(path, page)}</div>`)
         const dir = join(dist, path)
         mkdirSync(dir, { recursive: true })
         writeFileSync(join(dir, 'index.html'), html)
