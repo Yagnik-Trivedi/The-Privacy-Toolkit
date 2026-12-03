@@ -1,7 +1,7 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import { PAGES, canonicalFor } from './src/seo.js'
 import { TOOLS } from './src/toolsContent.js'
 
@@ -16,7 +16,7 @@ function body(path, { title, description }) {
   return `<main><h1>${esc(t.h1)}</h1><p>${esc(t.intro)}</p><h2>What's at risk</h2>${list('ul', t.risk)}<h2>How to use it</h2>${list('ol', t.steps)}<h2>How it works</h2><p>${esc(t.how)}</p><h2>Limits you should know</h2>${list('ul', t.limits)}${nav}</main>`
 }
 
-// After the build, write dist/<route>/index.html for each public page with its
+// After the build, write dist/<route>.html for each public page with its
 // own title, description and canonical. Netlify serves these static files
 // before the SPA fallback, so crawlers get correct tags without running JS.
 function seoPages() {
@@ -37,9 +37,11 @@ function seoPages() {
           .replace(/(<meta property="og:description" content=")[^"]*/, `$1${esc(description)}`)
           .replace(/(<meta property="og:url" content=")[^"]*/, `$1${url}`)
           .replace('<div id="root"></div>', `<div id="root">${body(path, page)}</div>`)
-        const dir = join(dist, path)
-        mkdirSync(dir, { recursive: true })
-        writeFileSync(join(dir, 'index.html'), html)
+        // privacy.html, not privacy/index.html: Netlify would 301 /privacy -> /privacy/,
+        // and the canonical (no slash) would then point at a redirect.
+        const file = path === '/' ? join(dist, 'index.html') : join(dist, `${path}.html`)
+        mkdirSync(dirname(file), { recursive: true })
+        writeFileSync(file, html)
       }
     },
   }
