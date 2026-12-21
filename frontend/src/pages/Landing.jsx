@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { Tag, Stamp, Redact, FieldRow, useTitle } from '../components/ui';
+import { HOME_TOOLS } from '../seo';
 
 const SAMPLE = [
   ['Latitude', '21.1702° N'], ['Longitude', '72.8311° E'], ['Camera', 'iPhone 14 Pro'],
@@ -40,12 +41,6 @@ function Specimen() {
   );
 }
 
-const TOOLS = [
-  ['01', 'Exif metadata', 'Inspect & Scrub', 'See the location, device and time hidden in a photo, then strip it in one click.', '/tools/metadata'],
-  ['02', 'Steganography · encode', 'Hide a Message', 'Tuck an encrypted message inside an ordinary-looking picture.', '/tools/steganography'],
-  ['03', 'Steganography · decode', 'Reveal a Message', 'Got the picture and the password? Get the message back.', '/tools/steganography'],
-  ['04', 'One-time link', 'Burn Note', 'Send a password or secret as a link that works exactly once.', '/tools/burn-notes'],
-];
 
 const FAQ = [
   ['Will a hidden message survive WhatsApp or Instagram?', 'No. Those apps recompress images, which wipes the hidden bits. Send the encoded picture as a file or document instead (email, Drive, Signal “document”).'],
@@ -82,11 +77,11 @@ export default function Landing() {
           <div className="label eyebrow">File 02 · The kit</div>
           <h2 className="display-l">Four tools. One job:<br /><em>you</em> decide what gets seen.</h2>
           <div className="grid-4">
-            {TOOLS.map(([n, sub, title, body, to]) => (
+            {HOME_TOOLS.map(({ n, name, h2, body, to }) => (
               <Link key={n} to={to} className="card">
                 <span className="folder-tab">Tool {n}</span>
-                <span className="label">{sub}</span>
-                <h3 className="h3">{title}</h3>
+                <span className="label">{name}</span>
+                <h2 className="h3">{h2}</h2>
                 <p className="small muted" style={{ margin: 0 }}>{body}</p>
                 <span className="link" style={{ marginTop: 'auto', alignSelf: 'flex-start' }}>Learn more →</span>
               </Link>
