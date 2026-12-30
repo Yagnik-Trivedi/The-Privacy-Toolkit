@@ -13,32 +13,42 @@ An assigned issue with no news for seven days gets a reminder, then goes back to
 
 ## Run it
 
+The examples below use a Linux or macOS shell. Start each terminal in the repository root.
+
+- Install Git and Node.js 22.12 or newer with npm.
+- Install Python 3.12 with `venv` and `pip`. On Debian- or Ubuntu-based Linux, install `python3-venv` if `python3 -m venv` reports that `ensurepip` is unavailable.
+
+Start the frontend:
+
 ```bash
-# website
 cd frontend
+printf 'VITE_API_URL=http://localhost:5000/api\n' > .env.local
 npm ci
-npm run dev            # http://localhost:5173
+npm run dev -- --strictPort
+```
 
-# server, in a second terminal: needed for burn notes and hidden messages
+Open `http://localhost:5173`. If port 5173 is in use, stop the process using it before retrying so the local backend accepts requests from the frontend.
+
+Start the server for burn notes and hidden messages in a second terminal:
+
+```bash
 cd backend
-python -m venv .venv   # then activate it: .venv\Scripts\activate on Windows, source .venv/bin/activate elsewhere
-pip install -r requirements.txt -r requirements-dev.txt
-python server.py       # http://localhost:5000
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt -r requirements-dev.txt
+python server.py
 ```
 
-Point the website at your own server while you work, so that you do not use the public one: create `frontend/.env.local` with
+Open `http://localhost:5000/api/health` to check the backend. If pip reports that a `--user` install is unavailable in the virtual environment, set `PIP_USER=false` for the install command.
 
-```
-VITE_API_URL=http://localhost:5000/api
-```
-
-No secret key is needed. The tools ask you to sign in; an ordinary account on your local copy works.
+The backend starts without a Firebase admin key and uses a local SQLite database. Sign-in still uses the project's Firebase service and requires internet access. The local API URL sends burn-note and hidden-message requests to your own server.
 
 ## Test it
 
 ```bash
-cd frontend && npm test && npm run lint && npm run build
-cd backend && python -m pytest -q
+# Run each line from the repository root.
+(cd frontend && npm test && npm run lint && npm run build)
+(cd backend && .venv/bin/python -m pytest -q)
 ```
 
 ## Open the pull request

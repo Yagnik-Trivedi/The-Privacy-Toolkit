@@ -1,6 +1,7 @@
 # --- Python / Backend ---
 
 # Virtual Environments
+.venv/
 /myenv
 /venv
 /lib
