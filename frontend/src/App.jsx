@@ -9,6 +9,7 @@ import Landing from './pages/Landing';
 const Auth = lazy(() => import('./pages/Auth'));
 const Desk = lazy(() => import('./pages/Desk'));
 const Inspect = lazy(() => import('./pages/Inspect'));
+const Links = lazy(() => import('./pages/Links'));
 const Hide = lazy(() => import('./pages/Stega').then((m) => ({ default: m.Hide })));
 const Reveal = lazy(() => import('./pages/Stega').then((m) => ({ default: m.Reveal })));
 const Burn = lazy(() => import('./pages/Burn'));
@@ -74,6 +75,7 @@ export default function App() {
               <Route path="get-note/:id" element={<LegacyNote />} />
               <Route element={<OpenToAll />}>
                 <Route path="inspect" element={<Inspect />} />
+                <Route path="links" element={<Links />} />
               </Route>
               <Route element={<Protected />}>
                 <Route path="desk" element={<Desk />} />

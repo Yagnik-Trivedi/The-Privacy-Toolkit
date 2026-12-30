@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
-import { LayoutGrid, ScanSearch, ImageDown, KeyRound, Flame, WifiOff } from 'lucide-react';
+import { LayoutGrid, ScanSearch, ImageDown, KeyRound, Flame, Link2, WifiOff } from 'lucide-react';
 import { Logo, ThemeSwitch, ApiPill } from './ui';
 import { useAuth } from '../lib/auth';
 import { useApiStatus } from '../lib/apiStatus';
@@ -40,6 +40,7 @@ export function Footer() {
             <Link to="/tools/metadata">Inspect &amp; Scrub</Link>
             <Link to="/tools/steganography">Hide a message</Link>
             <Link to="/tools/burn-notes">Burn notes</Link>
+            <Link to="/tools/link-cleaner">Link cleaner</Link>
             <Link to="/how-it-works">How it works</Link>
             <Link to="/privacy">Privacy</Link>
             <a href="https://github.com/Yagnik-Trivedi/The-Privacy-Toolkit" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
@@ -69,6 +70,7 @@ const NAV = [
   { to: '/hide', label: 'Hide a message', short: 'Hide', icon: ImageDown },
   { to: '/reveal', label: 'Reveal a message', short: 'Reveal', icon: KeyRound },
   { to: '/burn', label: 'Burn note', short: 'Burn', icon: Flame },
+  { to: '/links', label: 'Link cleaner', icon: Link2, wide: true }, // no room in the bar on phones: opened from the Desk
 ];
 
 function Avatar({ user }) {
@@ -126,7 +128,7 @@ export function AppShell() {
       </div>
 
       <nav className="tabbar" aria-label="Tools">
-        {NAV.map(({ to, label, short, icon: Icon }) => ( // eslint-disable-line no-unused-vars
+        {NAV.filter((n) => !n.wide).map(({ to, label, short, icon: Icon }) => ( // eslint-disable-line no-unused-vars
           <NavLink key={to} to={to} className={({ isActive }) => (isActive ? 'active' : '')}>
             <Icon size={20} strokeWidth={1.5} aria-hidden="true" />{short || label}
           </NavLink>

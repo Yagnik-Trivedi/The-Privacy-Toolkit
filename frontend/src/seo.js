@@ -20,6 +20,10 @@ export const PAGES = {
     title: 'Self-Destructing Notes, One-Time Secret Links | The Privacy Toolkit',
     description: 'Send a password or private message as a link that can be read once, then deletes itself. End-to-end encrypted burn-after-reading notes, free.',
   },
+  '/tools/link-cleaner': {
+    title: 'Remove Tracking from Links (utm, fbclid, igsh) | The Privacy Toolkit',
+    description: 'Paste a link and get it back without tracking parameters such as utm_source, fbclid and igsh. Free, and the link never leaves your browser.',
+  },
   '/how-it-works': {
     title: 'How It Works: Encryption & Steganography | The Privacy Toolkit',
     description: 'How The Privacy Toolkit protects you: AES-256-GCM encryption, in-memory EXIF metadata removal, least-significant-bit steganography and zero-knowledge burn notes.',
