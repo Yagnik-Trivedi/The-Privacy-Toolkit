@@ -45,8 +45,8 @@ function Specimen() {
 const FAQ = [
   ['Will a hidden message survive WhatsApp or Instagram?', 'No. Those apps recompress images, which wipes the hidden bits. Send the encoded picture as a file or document instead (email, Drive, Signal “document”).'],
   ['Can you read my burn notes?', 'No. Notes are encrypted in your browser and the key lives only in the part of the link after #, which browsers never send to a server. We store ciphertext and delete it on first read or at expiry.'],
-  ['Do you keep my photos?', 'No. Photos are processed in memory on our server and the result is sent straight back. Nothing is written to disk.'],
-  ['Why do I need an account?', 'The image tools are heavy for a free server, so an account keeps abuse down. Reading a burn note never needs one.'],
+  ['Do you keep my photos?', 'No. Inspect & Scrub runs on your own device, so those photos never reach us. Pictures you use to hide or reveal a message are processed in memory on our server and never written to disk.'],
+  ['Why do I need an account?', 'Only to hide or reveal a message and to write a burn note. Those use our free server, and an account keeps abuse down. Inspect & Scrub, the link cleaner and reading a burn note never need one.'],
   ['Why is the first request sometimes slow?', 'The server runs on free hosting that sleeps when idle. The first request wakes it, which can take up to about 40 seconds.'],
 ];
 
@@ -95,10 +95,10 @@ export default function Landing() {
           <div className="label eyebrow">File 03 · Disclosure</div>
           <div className="report-head" style={{ alignItems: 'end', flexWrap: 'wrap', gap: 24, marginBottom: 40 }}>
             <h2 className="display-l">How it works, <em>honestly.</em></h2>
-            <p className="muted" style={{ maxWidth: 420, margin: 0 }}>Photos go to our server over HTTPS, get processed in memory and come straight back. We don’t pretend otherwise.</p>
+            <p className="muted" style={{ maxWidth: 420, margin: 0 }}>Cleaning photos and links happens on your own device. Hiding or revealing a message in a picture uses our server, and we don’t pretend otherwise.</p>
           </div>
           <div className="grid-3">
-            <div className="card"><Tag>What we see</Tag><h3 className="h3">Your file, for a moment.</h3><p className="small muted">Held in memory while we process it. Never written to disk.</p></div>
+            <div className="card"><Tag>What we see</Tag><h3 className="h3">Message pictures, for a moment.</h3><p className="small muted">Only when you hide or reveal a message. Held in memory, never written to disk.</p></div>
             <div className="card"><Tag>What we keep</Tag><h3 className="h3">Your email. Your note, briefly.</h3><p className="small muted">Your sign-in email, and burn notes as unreadable ciphertext until first read or expiry.</p></div>
             <div className="card ink-panel"><Tag tone="ink">What we never keep</Tag><h3 className="h3">Photos. Messages. Passwords.</h3><p className="small muted">None of them, ever. <Link to="/how-it-works" style={{ color: 'inherit' }}>Read the details →</Link></p></div>
           </div>
