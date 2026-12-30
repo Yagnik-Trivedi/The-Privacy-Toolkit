@@ -263,6 +263,7 @@ a.card:hover { border-color: var(--ink); }
 .pub-nav a:hover, .pub-nav a.active { color: var(--ink); }
 .pub-actions { display: flex; align-items: center; gap: 16px; }
 .wrap { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+.public-tool { padding-top: 40px; padding-bottom: 96px; }
 .narrow { max-width: 760px; margin: 0 auto; padding: 0 24px; }
 .section { padding: var(--space-24) 0; border-bottom: 1px solid var(--rule); }
 .eyebrow { margin-bottom: var(--space-6); }
@@ -358,6 +359,7 @@ a.card:hover { border-color: var(--ink); }
   .pub-top .in { padding: 0 16px; gap: 12px; }
   .pub-actions .hide-m { display: none; }
   .wrap, .narrow { padding: 0 16px; }
+  .public-tool { padding-top: 24px; padding-bottom: 96px; }
   .section { padding: var(--space-14) 0; }
   .hero { grid-template-columns: 1fr; gap: 40px; padding: 40px 0 56px; }
   .grid-4 { grid-template-columns: 1fr 1fr; gap: 36px 12px; }

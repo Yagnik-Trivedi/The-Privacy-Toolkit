@@ -34,6 +34,13 @@ function Protected() {
   return <AppShell />;
 }
 
+// Tools that run on the device need no account. Signed in, they keep the app layout.
+function OpenToAll() {
+  const { currentUser, loading } = useAuth();
+  if (loading) return <Loading />;
+  return currentUser ? <AppShell /> : <PublicShell tool />;
+}
+
 function GuestOnly({ children }) {
   const { currentUser, loading } = useAuth();
   if (loading) return <Loading />;
@@ -65,9 +72,11 @@ export default function App() {
               <Route path="signup" element={<Navigate to="/login?mode=signup" replace />} />
               <Route path="n/:id" element={<NoteView />} />
               <Route path="get-note/:id" element={<LegacyNote />} />
+              <Route element={<OpenToAll />}>
+                <Route path="inspect" element={<Inspect />} />
+              </Route>
               <Route element={<Protected />}>
                 <Route path="desk" element={<Desk />} />
-                <Route path="inspect" element={<Inspect />} />
                 <Route path="hide" element={<Hide />} />
                 <Route path="reveal" element={<Reveal />} />
                 <Route path="burn" element={<Burn />} />

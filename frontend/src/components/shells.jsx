@@ -52,12 +52,12 @@ export function Footer() {
   );
 }
 
-export function PublicShell() {
+export function PublicShell({ tool = false }) {
   return (
     <>
       <a href="#main" className="sr-only">Skip to content</a>
       <PublicTop />
-      <main id="main" className="page-enter"><Outlet /></main>
+      <main id="main" className="page-enter">{tool ? <div className="wrap public-tool"><Outlet /></div> : <Outlet />}</main>
       <Footer />
     </>
   );
