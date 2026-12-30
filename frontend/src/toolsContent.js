@@ -25,4 +25,12 @@ export const TOOLS = {
     how: 'Your browser encrypts the note with a random AES-256-GCM key before sending it. The key is placed after the # in the link, a part browsers never send to servers, so we only ever store ciphertext. The note is deleted on first read, or swept at expiry.',
     limits: ['Anyone who has the full link can read the note once. Send it to the right person.', 'Link previews: the note isn’t fetched until the recipient presses the button, so chat apps building a preview can’t burn it.', 'Once shown, the recipient can copy or screenshot it. We can’t stop that.'],
   },
+  'link-cleaner': {
+    to: '/links', tag: 'Tracking parameters', title: 'Link Cleaner', h1: 'What does your link say about you?',
+    intro: 'Links copied from apps, ads and newsletters often carry extra parts that tell the site who shared them and where. The link cleaner removes the known ones and keeps the rest.',
+    risk: ['?igsh=… and ?si=… can connect the person who opens a link with the person who shared it.', 'utm_source and fbclid tell the site which app, mail or ad brought you.', 'Some links first go through Facebook or Google, which record the click.'],
+    steps: ['Open the link cleaner. No account needed.', 'Paste the link. You see at once what was removed.', 'Copy the clean link and share it.'],
+    how: 'Your browser compares the names in the link with a short list of known tracking parameters. The link is never opened, sent or stored.',
+    limits: ['Only known tracking is removed. A site can still hide an identifier in another part of the link.', 'Short links such as bit.ly stay as they are, because reading them means opening them.', 'Test the clean link if it matters: a few sites need the parts we remove.'],
+  },
 };

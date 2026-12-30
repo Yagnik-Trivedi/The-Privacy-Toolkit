@@ -9,6 +9,7 @@ import { Tag, useTitle } from '../components/ui';
 
 const INTENTS = [
   ['Check a photo before I post it', 'Inspect & Scrub', '/inspect'],
+  ['Clean a link before I share it', 'Link cleaner', '/links'],
   ['Send a password or secret safely', 'Burn note', '/burn'],
   ['Hide a message in a picture', 'Hide', '/hide'],
   ['Read a hidden message', 'Reveal', '/reveal'],
