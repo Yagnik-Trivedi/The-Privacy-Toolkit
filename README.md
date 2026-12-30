@@ -1,41 +1,41 @@
-<div align="center">
-  
-# 🛡️ The Privacy Toolkit
+# The Privacy Toolkit
 
-*Take back control of your digital footprint with simple, powerful, and accessible privacy tools.*
+**Share the photo. Not the fine print.**
 
-</div>
+[![Tests](https://github.com/Yagnik-Trivedi/The-Privacy-Toolkit/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/Yagnik-Trivedi/The-Privacy-Toolkit/actions/workflows/ci.yml) [![MIT licence](https://img.shields.io/badge/licence-MIT-blue)](LICENSE) [![Good first issues](https://img.shields.io/github/issues/Yagnik-Trivedi/The-Privacy-Toolkit/good%20first%20issue?label=good%20first%20issues&color=0e8a16)](https://github.com/Yagnik-Trivedi/The-Privacy-Toolkit/labels/good%20first%20issue)
 
----
+### [Open the toolkit](https://theprivacytoolkit.netlify.app/)
 
-### 🌐 Live Links
-- **Application:** [theprivacytoolkit.netlify.app](https://theprivacytoolkit.netlify.app/)
-- **API Endpoint:** [the-privacy-toolkit.onrender.com](https://the-privacy-toolkit.onrender.com)
+![A photo beside a report of its hidden details: location, camera and time](docs/images/inspect.png)
 
----
+## What it does
 
-### ✨ What Can You Do With This Toolkit?
+| Tool | What it does | Where it runs | Account |
+|---|---|---|---|
+| **Inspect & Scrub** | Shows the location, device and time hidden in a photo, and saves a clean copy. Up to 20 photos at once | Your device | No |
+| **Link cleaner** | Removes known tracking from a link before you share it | Your device | No |
+| **Burn note** | A link that shows a message once, then deletes it. Expires after 1 hour, 24 hours or 7 days | Encrypted on your device; the server never gets the key | Yes, to write one |
+| **Hide and reveal a message** | Puts a password-protected message inside an ordinary picture | Our server, in memory only | Yes |
 
-> **Your data is your business. This toolkit provides utilities for protecting your information, hiding sensitive data, and maintaining online anonymity.**
+There are no trackers. What each tool can and cannot protect is explained on [How it works](https://theprivacytoolkit.netlify.app/how-it-works).
 
-*   🔐 **Hide Secrets (Steganography Encode):** Securely encode password-protected hidden messages inside ordinary image files. To anyone else, it just looks like a normal picture.
-*   🔍 **Extract Secrets (Steganography Decode):** Decode and read hidden messages from images that have been previously encoded.
-*   👁️ **View Hidden Data (Metadata Viewer):** Choose an image to see, on your own device, what invisible data (like GPS location, camera model, and exact time taken) is attached to it.
-*   🧼 **Scrub Your Images (Metadata Remover):** Permanently strip all identifying metadata from your photos before sharing them online, ensuring your location and device info remain strictly private.
-*   ⏳ **Burn Notes:** One-time, self-destructing notes. Encrypted in your browser (AES-GCM); the key lives only in the link's `#fragment`, so the server stores ciphertext it can't read. Expires after 1h / 24h / 7d or on first read.
+## Built with
 
----
+React and Vite, Flask and SQLite, Web Crypto (AES-GCM), Firebase for sign-in. The website runs on Netlify and the server on Render.
 
-### 🧪 Development
+```
+frontend/   the website, with its tests
+backend/    the server for burn notes and hidden messages, with its tests
+```
 
-Setup, tests and rules are in [CONTRIBUTING.md](CONTRIBUTING.md). No secret key is needed to run it.
+## Run it yourself
 
-### 🤝 Contributing
+The steps are in [CONTRIBUTING.md](CONTRIBUTING.md). You do not need a secret key.
 
-New here? Start with an issue labelled `good first issue`. See the [roadmap](ROADMAP.md), the notes for [Social Winter of Code](docs/swoc.md), and [SECURITY.md](SECURITY.md) for reporting a security problem privately. Licence: [MIT](LICENSE).
+## Contributing
 
----
+Everyone is welcome, including first-time contributors. Start with [CONTRIBUTING.md](CONTRIBUTING.md) and an issue labelled `good first issue`. See also the [roadmap](ROADMAP.md) and the notes for [Social Winter of Code](docs/swoc.md). Please report security problems [privately](SECURITY.md).
 
-<div align="center">
-  <b>Built by Yagnik Trivedi</b>
-</div>
+## Licence
+
+[MIT](LICENSE). Made by [Yagnik Trivedi](https://github.com/Yagnik-Trivedi).
