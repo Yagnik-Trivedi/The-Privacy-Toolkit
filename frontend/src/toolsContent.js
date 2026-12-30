@@ -2,10 +2,10 @@
 // render it into the static HTML that crawlers see.
 export const TOOLS = {
   metadata: {
-    tag: 'Exif metadata', title: 'Inspect & Scrub', h1: 'What does your photo give away?',
+    to: '/inspect', tag: 'Exif metadata', title: 'Inspect & Scrub', h1: 'What does your photo give away?',
     intro: 'Every phone photo carries hidden notes called EXIF metadata: where it was taken, on what device and exactly when. Inspect & Scrub shows you those notes and strips them before you share.',
     risk: ['Latitude 21.1702° N, longitude 72.8311° E: accurate to a few metres, often your front door.', 'Camera iPhone 14 Pro, software iOS 18.6: links your photos to each other and to you.', 'Taken Friday 19:42: reveals routines, like when you are home.'],
-    steps: ['Sign in and open Inspect & Scrub.', 'Drop a photo. You get an exposure report; location stays hidden until you choose to look.', 'Press “Scrub all & download” to get a clean copy with the same pixels.'],
+    steps: ['Open Inspect & Scrub. No account needed.', 'Drop a photo. You get an exposure report; location stays hidden until you choose to look.', 'Press “Scrub all & download” to get a clean copy with the same pixels.'],
     how: 'Everything happens in your browser: the photo is never uploaded. We read the EXIF block on your device, and scrubbing redraws the image from its pixels alone, so no metadata survives.',
     limits: ['Scrubbing removes EXIF only. The picture itself can still give away a place (a street sign, a view from a window).', 'Most social networks strip EXIF on upload anyway, but email, chat “document” sends and cloud links usually keep it.', 'HEIC and RAW files aren’t supported yet; export to JPG first.'],
   },

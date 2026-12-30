@@ -24,10 +24,10 @@ export function ToolExplainer() {
       <h2>Limits you should know</h2>
       <ul>{t.limits.map((s) => <li key={s}>{s}</li>)}</ul>
       <div className="actions" style={{ marginTop: 40 }}>
-        <Link to="/login" className="btn lg">Open {t.title}</Link>
+        <Link to={t.to || '/login'} className="btn lg">Open {t.title}</Link>
         <Link to="/how-it-works" className="link">Security model →</Link>
       </div>
-      <div className="sticky-cta"><Link to="/login" className="btn block">Open {t.title}</Link></div>
+      <div className="sticky-cta"><Link to={t.to || '/login'} className="btn block">Open {t.title}</Link></div>
     </article>
   );
 }
