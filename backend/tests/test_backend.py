@@ -78,3 +78,12 @@ def test_note_limits(client):
 def test_image_routes_need_auth(client):
     for path in ["/api/stega-encode", "/api/stega-decode"]:
         assert client.post(path).status_code == 401
+
+
+def test_starts_without_a_key_and_still_refuses_a_false_sign_in(monkeypatch):
+    import firebase_admin
+    from firebase_admin import auth
+    app = firebase_admin.App("no-key", server.NoKey(), {"projectId": "example"})
+    monkeypatch.setitem(firebase_admin._apps, "no-key", app)
+    with pytest.raises(auth.InvalidIdTokenError):
+        auth.verify_id_token("not.a.token", app=app)

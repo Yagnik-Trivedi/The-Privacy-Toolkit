@@ -6,6 +6,7 @@ import secrets
 import json
 import time
 from firebase_admin import credentials, auth
+from google.auth.credentials import AnonymousCredentials
 from flask import Flask, jsonify, request, send_file, g
 from flask_cors import CORS
 from functools import wraps
@@ -63,6 +64,11 @@ def request_entity_too_large(e):
     return jsonify({"error": "File too large. Maximum upload size is 20MB."}), 413
 
 # --- FIREBASE ADMIN SDK INITIALIZATION ---
+class NoKey(credentials.Base):
+    """For running without the private key. Sign-ins are still checked: that only needs Google's public keys."""
+    def get_credential(self):
+        return AnonymousCredentials()
+
 try:
     admin_key_json = os.environ.get('FIREBASE_ADMIN_KEY')
     if admin_key_json:
@@ -71,10 +77,13 @@ try:
         cred = credentials.Certificate(admin_key_dict)
         firebase_admin.initialize_app(cred)
         print("Firebase Admin SDK initialized from environment variable.")
-    else:
+    elif os.path.exists('firebase-admin-sdk.json'):
         print("Warning: FIREBASE_ADMIN_KEY not found. Using local file.")
         cred = credentials.Certificate('firebase-admin-sdk.json')
         firebase_admin.initialize_app(cred)
+    else:
+        print("Warning: no Firebase key found. Sign-ins are checked with Google's public keys only.")
+        firebase_admin.initialize_app(NoKey(), {'projectId': 'privacy-toolkit-6cf19'})
 except Exception as e:
     print(f"FATAL ERROR: Failed to initialize Firebase Admin SDK. {e}")
     raise
