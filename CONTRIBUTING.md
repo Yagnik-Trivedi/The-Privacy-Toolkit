@@ -57,7 +57,20 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe server.py
 ```
 
-Open `http://localhost:5000/api/health` to check the backend. If pip reports that a `--user` install is unavailable in the virtual environment, set `PIP_USER=false` for the install command.
+Open `http://localhost:5000/api/health` to check the backend. If pip reports that a `--user` install is unavailable in the virtual environment, retry from `backend` with the command for your shell.
+
+Linux or macOS (with the virtual environment active):
+
+```bash
+PIP_USER=false python -m pip install -r requirements.txt -r requirements-dev.txt
+```
+
+Windows (PowerShell):
+
+```powershell
+$env:PIP_USER = 'false'
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt -r requirements-dev.txt
+```
 
 The backend starts without a Firebase admin key and uses a local SQLite database. Sign-in still uses the project's Firebase service and requires internet access. The local API URL sends burn-note and hidden-message requests to your own server.
 
