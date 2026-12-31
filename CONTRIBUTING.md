@@ -13,12 +13,12 @@ An assigned issue with no news for seven days gets a reminder, then goes back to
 
 ## Run it
 
-The examples below use a Linux or macOS shell. Start each terminal in the repository root.
+Start each terminal in the repository root. Use the commands for your shell.
 
 - Install Git and Node.js 22.12 or newer with npm.
 - Install Python 3.12 with `venv` and `pip`. On Debian- or Ubuntu-based Linux, install `python3-venv` if `python3 -m venv` reports that `ensurepip` is unavailable.
 
-Start the frontend:
+Start the frontend on Linux or macOS:
 
 ```bash
 cd frontend
@@ -27,9 +27,18 @@ npm ci
 npm run dev -- --strictPort
 ```
 
+On Windows (PowerShell):
+
+```powershell
+cd frontend
+'VITE_API_URL=http://localhost:5000/api' | Set-Content -Encoding ascii .env.local
+npm ci
+npm run dev -- --strictPort
+```
+
 Open `http://localhost:5173`. If port 5173 is in use, stop the process using it before retrying so the local backend accepts requests from the frontend.
 
-Start the server for burn notes and hidden messages in a second terminal:
+Start the server for burn notes and hidden messages in a second terminal on Linux or macOS:
 
 ```bash
 cd backend
@@ -37,6 +46,15 @@ python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt -r requirements-dev.txt
 python server.py
+```
+
+On Windows (PowerShell), use the virtual environment directly:
+
+```powershell
+cd backend
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt -r requirements-dev.txt
+.\.venv\Scripts\python.exe server.py
 ```
 
 Open `http://localhost:5000/api/health` to check the backend. If pip reports that a `--user` install is unavailable in the virtual environment, set `PIP_USER=false` for the install command.
@@ -49,6 +67,17 @@ The backend starts without a Firebase admin key and uses a local SQLite database
 # Run each line from the repository root.
 (cd frontend && npm test && npm run lint && npm run build)
 (cd backend && .venv/bin/python -m pytest -q)
+```
+
+On Windows (PowerShell), start at the repository root:
+
+```powershell
+cd frontend
+npm test
+npm run lint
+npm run build
+cd ..\backend
+.\.venv\Scripts\python.exe -m pytest -q
 ```
 
 ## Open the pull request
