@@ -14,6 +14,7 @@ export async function encryptNote(text) {
 }
 
 export const isEncrypted = (payload) => typeof payload === 'string' && payload.startsWith(PREFIX);
+export const hasValidNoteKey = (key) => key === null || (typeof key === 'string' && /^[A-Za-z0-9_-]{43}$/.test(key));
 
 export async function decryptNote(payload, keyB64) {
   const [ivB, ctB] = payload.slice(PREFIX.length).split('.');
