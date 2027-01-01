@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Eye, Download } from 'lucide-react';
 import { readMeta, scrub } from '../lib/exif';
 import { addLedger } from '../lib/ledger';
+import { uniqueName } from '../lib/batchNames';
 import { DropZone, Frame, Disclosure, Stamp, Tag, Redact, FieldRow, loadImage, downloadBlob, useTitle } from '../components/ui';
 
 const GROUPS = [
@@ -136,27 +137,70 @@ function Single({ img, reset }) {
 }
 
 function Batch({ imgs, reset }) {
-  const [status, setStatus] = useState({}); // name -> pending|clean|done|error
+  const [status, setStatus] = useState({});
   const [zipUrl, setZipUrl] = useState(null);
   const [running, setRunning] = useState(false);
+  const [summary, setSummary] = useState(null);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    return () => {
+      if (zipUrl) URL.revokeObjectURL(zipUrl);
+    };
+  }, [zipUrl]);
+
   const run = async () => {
     setRunning(true);
-    const { default: JSZip } = await import('jszip');
-    const zip = new JSZip();
-    let n = 0;
-    for (const img of imgs) {
-      setStatus((s) => ({ ...s, [img.file.name]: 'pending' }));
-      try {
-        const r = await scrubOne(img.file);
-        if (r.clean) { zip.file(img.file.name, img.file); setStatus((s) => ({ ...s, [img.file.name]: 'clean' })); }
-        else { zip.file(scrubName(img.file.name), r.blob); n += 1; setStatus((s) => ({ ...s, [img.file.name]: 'done' })); }
-      } catch { setStatus((s) => ({ ...s, [img.file.name]: 'error' })); }
+    setStatus({});
+    setSummary(null);
+    setError('');
+
+    try {
+      const { default: JSZip } = await import('jszip');
+      const zip = new JSZip();
+      const results = [];
+      let failed = 0;
+      let n = 0;
+
+      for (const img of imgs) {
+        setStatus((s) => ({ ...s, [img.url]: 'pending' }));
+        try {
+          const r = await scrubOne(img.file);
+          results.push({
+            name: r.clean ? img.file.name : scrubName(img.file.name),
+            data: r.clean ? img.file : r.blob,
+          });
+          if (!r.clean) n += 1;
+          setStatus((s) => ({
+            ...s, [img.url]: r.clean ? 'clean' : 'done',
+          }));
+        } catch {
+          failed += 1;
+          setStatus((s) => ({ ...s, [img.url]: 'error' }));
+        }
+      }
+
+      const used = new Set();
+      const reserved = new Set(results.map((r) => r.name));
+
+      for (const r of results) {
+        zip.file(uniqueName(r.name, used, reserved), r.data);
+      }
+
+      if (results.length) {
+        const blob = await zip.generateAsync({ type: 'blob' });
+        const url = URL.createObjectURL(blob);
+        setZipUrl(url);
+        downloadBlob(url, 'scrubbed-photos.zip');
+      }
+
+      setSummary({ succeeded: results.length, failed });
+      addLedger(`Scrubbed ${n} of ${imgs.length} photos (batch); ${failed} failed`);
+    } catch {
+      setError('Could not create the ZIP. Please try again.');
+    } finally {
+      setRunning(false);
     }
-    const blob = await zip.generateAsync({ type: 'blob' });
-    const url = URL.createObjectURL(blob);
-    setZipUrl(url); setRunning(false);
-    downloadBlob(url, 'scrubbed-photos.zip');
-    addLedger(`Scrubbed ${n} of ${imgs.length} photos (batch)`);
   };
   const chip = { pending: ['Working…'], clean: ['Already clean', 'safe'], done: ['Scrubbed', 'safe'], error: ['Failed', 'danger'] };
   return (
@@ -164,16 +208,23 @@ function Batch({ imgs, reset }) {
       <div className="contact">
         {imgs.map((img, i) => (
           <Frame key={img.url} img={img} n={`${String(i + 1).padStart(2, '0')}A`}>
-            {status[img.file.name] && <div style={{ paddingTop: 8 }}><span className={`tag ${chip[status[img.file.name]][1] || ''}`} style={{ color: '#ECE7DA' }}>{chip[status[img.file.name]][0]}</span></div>}
+            {status[img.url] && <div style={{ paddingTop: 8 }}><span className={`tag ${chip[status[img.url]][1] || ''}`} style={{ color: '#ECE7DA' }}>{chip[status[img.url]][0]}</span></div>}
           </Frame>
         ))}
       </div>
       <Disclosure mode="device">Processed on your device, one at a time · nothing is uploaded</Disclosure>
+      {summary && (
+        <p role="status">
+          {summary.succeeded} of {imgs.length} photos included in ZIP · {summary.failed} failed.
+          {summary.failed > 0 && ' Failed photos were not included.'}
+        </p>
+      )}
+      {error && <p className="err" role="alert">{error}</p>}
       <div className="actions">
         {zipUrl
-          ? <><Stamp tone="safe">Scrubbed</Stamp><button type="button" className="btn lg" onClick={() => downloadBlob(zipUrl, 'scrubbed-photos.zip')}><Download size={18} />Download .zip</button></>
+          ? <><Stamp tone={summary?.failed ? "signal" : "safe"}>{summary?.failed ? "Completed with failures" : "Scrubbed"}</Stamp><button type="button" className="btn lg" onClick={() => downloadBlob(zipUrl, 'scrubbed-photos.zip')}><Download size={18} />Download .zip</button></>
           : <button type="button" className="btn lg" onClick={run} disabled={running}>{running ? <span className="spinner" /> : <Download size={18} />}Scrub all {imgs.length} &amp; download .zip</button>}
-        <button type="button" className="btn ghost" onClick={reset}>Start over</button>
+        <button type="button" className="btn ghost" onClick={reset} disabled={running}>Start over</button>
       </div>
     </div>
   );
