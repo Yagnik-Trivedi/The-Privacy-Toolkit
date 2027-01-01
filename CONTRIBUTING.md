@@ -13,32 +13,84 @@ An assigned issue with no news for seven days gets a reminder, then goes back to
 
 ## Run it
 
+Start each terminal in the repository root. Use the commands for your shell.
+
+- Install Git and Node.js 22.12 or newer with npm.
+- Install Python 3.12 with `venv` and `pip`. On Debian- or Ubuntu-based Linux, install `python3-venv` if `python3 -m venv` reports that `ensurepip` is unavailable.
+
+Start the frontend on Linux or macOS:
+
 ```bash
-# website
 cd frontend
+printf 'VITE_API_URL=http://localhost:5000/api\n' > .env.local
 npm ci
-npm run dev            # http://localhost:5173
+npm run dev -- --strictPort
+```
 
-# server, in a second terminal: needed for burn notes and hidden messages
+On Windows (PowerShell):
+
+```powershell
+cd frontend
+'VITE_API_URL=http://localhost:5000/api' | Set-Content -Encoding ascii .env.local
+npm ci
+npm run dev -- --strictPort
+```
+
+Open `http://localhost:5173`. If port 5173 is in use, stop the process using it before retrying so the local backend accepts requests from the frontend.
+
+Start the server for burn notes and hidden messages in a second terminal on Linux or macOS:
+
+```bash
 cd backend
-python -m venv .venv   # then activate it: .venv\Scripts\activate on Windows, source .venv/bin/activate elsewhere
-pip install -r requirements.txt -r requirements-dev.txt
-python server.py       # http://localhost:5000
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt -r requirements-dev.txt
+python server.py
 ```
 
-Point the website at your own server while you work, so that you do not use the public one: create `frontend/.env.local` with
+On Windows (PowerShell), use the virtual environment directly:
 
-```
-VITE_API_URL=http://localhost:5000/api
+```powershell
+cd backend
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt -r requirements-dev.txt
+.\.venv\Scripts\python.exe server.py
 ```
 
-No secret key is needed. The tools ask you to sign in; an ordinary account on your local copy works.
+Open `http://localhost:5000/api/health` to check the backend. If pip reports that a `--user` install is unavailable in the virtual environment, retry from `backend` with the command for your shell.
+
+Linux or macOS (with the virtual environment active):
+
+```bash
+PIP_USER=false python -m pip install -r requirements.txt -r requirements-dev.txt
+```
+
+Windows (PowerShell):
+
+```powershell
+$env:PIP_USER = 'false'
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt -r requirements-dev.txt
+```
+
+The backend starts without a Firebase admin key and uses a local SQLite database. Sign-in still uses the project's Firebase service and requires internet access. The local API URL sends burn-note and hidden-message requests to your own server.
 
 ## Test it
 
 ```bash
-cd frontend && npm test && npm run lint && npm run build
-cd backend && python -m pytest -q
+# Run each line from the repository root.
+(cd frontend && npm test && npm run lint && npm run build)
+(cd backend && .venv/bin/python -m pytest -q)
+```
+
+On Windows (PowerShell), start at the repository root:
+
+```powershell
+cd frontend
+npm test
+npm run lint
+npm run build
+cd ..\backend
+.\.venv\Scripts\python.exe -m pytest -q
 ```
 
 ## Open the pull request
