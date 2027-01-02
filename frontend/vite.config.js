@@ -1,6 +1,7 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { PAGES, HOME_H1, HOME_TOOLS, canonicalFor } from './src/seo.js'
 import { TOOLS } from './src/toolsContent.js'
@@ -48,7 +49,30 @@ function seoPages() {
   }
 }
 
+// Write dist/sw.js with the list of files to keep for offline use. Runs after
+// seoPages, so a change to the home page also changes the cache version.
+function serviceWorker() {
+  return {
+    name: 'service-worker',
+    apply: 'build',
+    closeBundle() {
+      const dist = join(import.meta.dirname, 'dist')
+      const files = [
+        '/', '/manifest.webmanifest', '/favicon.svg', '/icon-192.png', '/icon-512.png', '/icon-maskable-512.png',
+        // woff2 only: every browser with service workers reads it.
+        ...readdirSync(join(dist, 'assets')).filter((f) => /\.(js|css|woff2)$/.test(f)).map((f) => `/assets/${f}`),
+      ]
+      const source = readFileSync(join(import.meta.dirname, 'src/sw.js'), 'utf8')
+      const hash = createHash('sha256').update(source)
+      for (const f of files) hash.update(f).update(readFileSync(join(dist, f === '/' ? 'index.html' : f)))
+      writeFileSync(join(dist, 'sw.js'), source
+        .replace('self.__FILES__', JSON.stringify(files))
+        .replace('__VERSION__', hash.digest('hex').slice(0, 12)))
+    },
+  }
+}
+
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), seoPages()],
+  plugins: [react(), seoPages(), serviceWorker()],
 })
