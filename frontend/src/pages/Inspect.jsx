@@ -243,6 +243,18 @@ export default function Inspect() {
     if (files.length > 20) setError('Only the first 20 photos were loaded.');
     setImgs(ok);
   };
+  // Photos shared from another app: the service worker holds them until we ask.
+  useEffect(() => {
+    if (window.location.search !== '?shared') return;
+    window.history.replaceState(window.history.state, '', '/inspect');
+    const lost = 'The shared photo did not arrive. Share it again, or choose it here.';
+    const worker = navigator.serviceWorker?.controller;
+    if (!worker) { setError(lost); return; }
+    const { port1, port2 } = new MessageChannel();
+    port1.onmessage = ({ data }) => { if (data.length) onFiles(data); else setError(lost); };
+    worker.postMessage('take-shared', [port2]);
+    // Runs once, on arrival.
+  }, []);
   const reset = () => { imgs.forEach((i) => URL.revokeObjectURL(i.url)); setImgs([]); setError(''); };
   return (
     <>
