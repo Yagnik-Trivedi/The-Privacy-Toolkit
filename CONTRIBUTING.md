@@ -38,7 +38,7 @@ npm run dev -- --strictPort
 
 Open `http://localhost:5173`. If port 5173 is in use, stop the process using it before retrying so the local backend accepts requests from the frontend.
 
-Start the server for burn notes and hidden messages in a second terminal on Linux or macOS:
+Start the server for burn notes in a second terminal on Linux or macOS:
 
 ```bash
 cd backend
@@ -72,7 +72,7 @@ $env:PIP_USER = 'false'
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt -r requirements-dev.txt
 ```
 
-The backend starts without a Firebase admin key and uses a local SQLite database. Sign-in still uses the project's Firebase service and requires internet access. The local API URL sends burn-note and hidden-message requests to your own server.
+The backend starts without a Firebase admin key and uses a local SQLite database. Sign-in still uses the project's Firebase service and requires internet access. The local API URL sends burn-note requests to your own server.
 
 ## Test it
 
@@ -115,7 +115,7 @@ cd ..\backend
 |---|---|
 | Reading and cleaning photos | `frontend/src/lib/exif.js`, `frontend/src/pages/Inspect.jsx`, `frontend/tests/exif.test.mjs` |
 | Burn notes | `frontend/src/lib/noteCrypto.js`, `pages/Burn.jsx`, `pages/NoteView.jsx`, `backend/server.py` |
-| Hidden messages in pictures | `backend/utils.py`, `frontend/src/pages/Stega.jsx` |
+| Hidden messages in pictures | `frontend/src/lib/stega.js`, `frontend/src/pages/Stega.jsx`, `frontend/tests/stega.test.mjs`. `backend/utils.py` is the old version, which must still read new pictures |
 | Public pages and their search titles | `frontend/src/toolsContent.js`, `frontend/src/seo.js`, `frontend/public/sitemap.xml` |
 | What to build next, and why | [futurefeature.md](futurefeature.md) |
 

@@ -203,6 +203,7 @@ def get_note(note_id):
         print(f"get_note DB error: {e}")
         return jsonify({"error": "Could not load the note. Please try again."}), 500
 
+# The website hides and reveals on the device now. These two routes only serve pages that were opened before that.
 # --- STEGANOGRAPHY ENCODER (Tool 2) ---
 @app.route("/api/stega-encode", methods=['POST'])
 @check_auth

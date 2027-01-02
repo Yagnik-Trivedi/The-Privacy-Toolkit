@@ -1,4 +1,5 @@
-import io, time
+import io, json, time
+from pathlib import Path
 import numpy as np
 import pytest
 from PIL import Image
@@ -36,6 +37,15 @@ def test_stega_roundtrip_unicode():
 def test_stega_wrong_password():
     msg, status = roundtrip("hi", "a", "b")
     assert msg is None and "password" in status.lower()
+
+
+PICTURES = Path(__file__).parents[2] / "frontend" / "tests" / "pictures"
+
+
+@pytest.mark.parametrize("made_by", ["old", "new"])
+def test_reads_pictures_of_the_old_version_and_of_the_browser(made_by):
+    for p in json.loads((PICTURES / "pictures.json").read_text(encoding="utf-8"))[made_by]:
+        assert utils.stega_decode(PICTURES / p["file"], p["password"])[0] == p["message"], p["file"]
 
 
 def test_decode_plain_photo_is_fast_and_clean():

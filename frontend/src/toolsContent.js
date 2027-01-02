@@ -10,11 +10,11 @@ export const TOOLS = {
     limits: ['Scrubbing removes EXIF only. The picture itself can still give away a place (a street sign, a view from a window).', 'Most social networks strip EXIF on upload anyway, but email, chat “document” sends and cloud links usually keep it.', 'HEIC and RAW files aren’t supported yet; export to JPG first.'],
   },
   steganography: {
-    tag: 'Steganography', title: 'Hide & Reveal a Message', h1: 'Hide a message in plain sight.',
+    to: '/hide', tag: 'Steganography', title: 'Hide & Reveal a Message', h1: 'Hide a message in plain sight.',
     intro: 'Steganography hides the fact that a message exists. We encrypt your message with a password, then tuck it into the lowest bit of the picture’s pixels. To everyone else it’s just a photo.',
     risk: ['A message sent as text is visibly a secret. A photo of your cat isn’t.', 'Only someone with the image and the password can read it.'],
-    steps: ['Open Hide a Message, drop a cover image, write up to 60 words.', 'Pick a strong password, or press Generate for a four-word passphrase.', 'Download the PNG and send it as a file. Share the password separately, ideally as a burn note.', 'The recipient opens Reveal a Message, drops the image and enters the password.'],
-    how: 'Your message is encrypted with AES-256-GCM using a key derived from your password with PBKDF2-SHA256 (100,000 rounds). The ciphertext is written into the least-significant bit of each colour channel. A wrong password fails the GCM check, so tampering is detected.',
+    steps: ['Open Hide a Message, no account needed. Drop a cover image and write up to 60 words.', 'Pick a strong password, or press Generate for a four-word passphrase.', 'Download the PNG and send it as a file. Share the password separately, ideally as a burn note.', 'The recipient opens Reveal a Message, drops the image and enters the password.'],
+    how: 'Everything happens in your browser: the picture, the message and the password are never uploaded. Your message is encrypted with AES-256-GCM using a key derived from your password with PBKDF2-SHA256 (100,000 rounds). The ciphertext is written into the least-significant bit of each colour channel. A wrong password fails the GCM check, so tampering is detected.',
     limits: ['Chat apps and social networks recompress images and destroy the hidden message. Always send the PNG as a file.', 'It hides a message from casual eyes, not from forensic analysis that looks for steganography.', 'The protection is only as strong as the password.'],
   },
   'burn-notes': {
