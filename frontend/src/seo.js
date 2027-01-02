@@ -30,7 +30,7 @@ export const PAGES = {
   },
   '/privacy': {
     title: 'Privacy Policy — The Privacy Toolkit',
-    description: 'What The Privacy Toolkit stores and what it never does: photos you scrub never leave your device, others are processed in memory and never saved, notes are stored only as ciphertext, and there are no trackers.',
+    description: 'What The Privacy Toolkit stores and what it never does: photos never leave your device, notes are stored only as ciphertext, and there are no trackers.',
   },
 };
 

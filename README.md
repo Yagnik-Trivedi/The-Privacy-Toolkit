@@ -15,7 +15,7 @@
 | **Inspect & Scrub** | Shows the location, device and time hidden in a photo, and saves a clean copy. Up to 20 photos at once | Your device | No |
 | **Link cleaner** | Removes known tracking from a link before you share it | Your device | No |
 | **Burn note** | A link that shows a message once, then deletes it. Expires after 1 hour, 24 hours or 7 days | Encrypted on your device; the server never gets the key | Yes, to write one |
-| **Hide and reveal a message** | Puts a password-protected message inside an ordinary picture | Our server, in memory only | Yes |
+| **Hide and reveal a message** | Puts a password-protected message inside an ordinary picture | Your device | No |
 
 There are no trackers. What each tool can and cannot protect is explained on [How it works](https://theprivacytoolkit.netlify.app/how-it-works).
 
@@ -25,7 +25,7 @@ React and Vite, Flask and SQLite, Web Crypto (AES-GCM), Firebase for sign-in. Th
 
 ```
 frontend/   the website, with its tests
-backend/    the server for burn notes and hidden messages, with its tests
+backend/    the server for burn notes, with its tests
 ```
 
 ## Run it yourself

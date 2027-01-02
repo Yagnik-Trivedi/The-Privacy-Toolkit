@@ -1,22 +1,14 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Download, Lock, Unlock, Flame } from 'lucide-react';
-import { api, errorMessage } from '../lib/api';
+import { useAuth } from '../lib/auth';
 import { addLedger } from '../lib/ledger';
-import { DropZone, Frame, Disclosure, WakeStrip, Stamp, Tag, Redact, PasswordField, CopyButton, loadImage, downloadBlob, useTitle } from '../components/ui';
+import { drawPixels, hideMessage, revealMessage } from '../lib/stega';
+import { DropZone, Frame, Disclosure, Stamp, Tag, Redact, PasswordField, CopyButton, loadImage, downloadBlob, useTitle } from '../components/ui';
 
 const MAX_WORDS = 60;
+const problem = (e) => (e.kind ? e.message : 'Something went wrong. Please try again.');
 const words = (t) => t.trim().split(/\s+/).filter(Boolean).length;
-
-// Browsers can't encode every format the server can read; normalise to PNG first.
-async function toPng(file) {
-  if (file.type === 'image/png') return file;
-  const bmp = await createImageBitmap(file);
-  const c = document.createElement('canvas');
-  c.width = bmp.width; c.height = bmp.height;
-  c.getContext('2d').drawImage(bmp, 0, 0);
-  return new Promise((res) => c.toBlob(res, 'image/png'));
-}
 
 function useImage() {
   const [img, setImg] = useState(null);
@@ -28,6 +20,7 @@ function useImage() {
 
 export function Hide() {
   useTitle('Hide a message');
+  const { currentUser } = useAuth();
   const { img, error, onFiles, clear } = useImage();
   const [message, setMessage] = useState('');
   const [password, setPassword] = useState('');
@@ -43,15 +36,11 @@ export function Hide() {
     e.preventDefault();
     setBusy(true); setErr('');
     try {
-      const fd = new FormData();
-      fd.append('file', await toPng(img.file), 'image.png');
-      fd.append('message', message);
-      fd.append('password', password);
-      const res = await api.post('/stega-encode', fd, { responseType: 'blob' });
+      const png = await hideMessage(await drawPixels(img.file), message, password);
       const name = `encoded_${img.file.name.replace(/\.[^.]+$/, '')}.png`;
-      setResult({ url: URL.createObjectURL(res.data), name });
+      setResult({ url: URL.createObjectURL(png), name });
       addLedger(`Hid a message in ${img.file.name}`);
-    } catch (e2) { setErr(await errorMessage(e2)); } finally { setBusy(false); }
+    } catch (e2) { setErr(problem(e2)); } finally { setBusy(false); }
   };
 
   if (result) {
@@ -63,7 +52,7 @@ export function Hide() {
           <button type="button" className="btn lg" onClick={() => downloadBlob(result.url, result.name)}><Download size={18} />Download PNG</button>
           <div className="callout">Send it as a <strong>file</strong> (email, Drive, Signal “document”). Apps like WhatsApp and Instagram recompress images and destroy the hidden message.</div>
           <div className="actions">
-            <Link className="btn outline" to="/burn" state={{ prefill: `Password for the picture I sent: ${password}` }}><Flame size={16} />Send the password as a burn note</Link>
+            <Link className="btn outline" to="/burn" state={{ prefill: `Password for the picture I sent: ${password}` }}><Flame size={16} />Send the password as a burn note{currentUser ? '' : ' (needs an account)'}</Link>
             <button type="button" className="btn ghost" onClick={() => { setResult(null); setMessage(''); setPassword(''); clear(); }}>Hide another</button>
           </div>
         </div>
@@ -77,6 +66,7 @@ export function Hide() {
         <div className="tags"><Tag>Steganography · encode</Tag></div>
         <h1 className="display-l">Hide a message.</h1>
         <p className="body-l">Your message is encrypted with your password, then tucked into the picture’s pixels. To everyone else it’s just a photo.</p>
+        <Link to="/reveal" className="link">Got a picture with a message? Reveal it →</Link>
       </div>
       <form className="tool-grid" onSubmit={submit}>
         <div className="tool-form">
@@ -96,8 +86,7 @@ export function Hide() {
             <span className={`counter ${n > MAX_WORDS ? 'over' : n >= MAX_WORDS * 0.8 ? 'warn' : ''}`}>{n} / {MAX_WORDS} words</span>
           </div>
           <PasswordField id="pw" label="03 · Password" value={password} onChange={setPassword} meter generate placeholder="A strong password or passphrase" />
-          <Disclosure>Processed in memory on our server · never stored · deleted when the response is sent</Disclosure>
-          <WakeStrip />
+          <Disclosure mode="device">Processed on your device · nothing is uploaded</Disclosure>
           {err && <p className="err" role="alert">{err}</p>}
           {tooBig && <p className="err">This image is too small for the message. Use a bigger picture.</p>}
           <button className="btn lg block" disabled={busy || !img || !message.trim() || !password || n > MAX_WORDS || tooBig}>
@@ -123,16 +112,11 @@ export function Reveal() {
     e.preventDefault();
     setBusy(true); setState(null);
     try {
-      const fd = new FormData();
-      fd.append('file', img.file);
-      fd.append('password', password);
-      const { data } = await api.post('/stega-decode', fd);
-      setState({ kind: 'ok', text: data.message });
+      setState({ kind: 'ok', text: await revealMessage(img.file, password) });
       addLedger('Revealed a hidden message');
     } catch (e2) {
-      const m = await errorMessage(e2);
       // Keep the image loaded so the user can retry the password.
-      setState({ kind: /password/i.test(m) ? 'password' : /no secret/i.test(m) ? 'none' : 'error', text: m });
+      setState({ kind: e2.kind || 'error', text: problem(e2) });
     } finally { setBusy(false); }
   };
 
@@ -148,6 +132,7 @@ export function Reveal() {
         <div className="tags"><Tag>Steganography · decode</Tag></div>
         <h1 className="display-l">Reveal a message.</h1>
         <p className="body-l">Drop the picture you were sent and enter the password you were given.</p>
+        <Link to="/hide" className="link">Hide a message of your own →</Link>
       </div>
       {state?.kind === 'ok' ? (
         <div className="sheet offset sheet-enter" style={{ display: 'grid', gap: 20, maxWidth: 720 }}>
@@ -165,8 +150,7 @@ export function Reveal() {
           </div>
           <div className="tool-form">
             <PasswordField id="pw" label="Password" value={password} onChange={setPassword} autoComplete="off" placeholder="The password you were given" />
-            <Disclosure>Processed in memory on our server · never stored · deleted when the response is sent</Disclosure>
-            <WakeStrip />
+            <Disclosure mode="device">Processed on your device · nothing is uploaded</Disclosure>
             {state && (
               <div className="sheet" role="alert" style={{ display: 'grid', gap: 10 }}>
                 <Stamp tone="danger">{ERR[state.kind][0]}</Stamp>

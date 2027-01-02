@@ -76,11 +76,11 @@ export default function App() {
               <Route element={<OpenToAll />}>
                 <Route path="inspect" element={<Inspect />} />
                 <Route path="links" element={<Links />} />
+                <Route path="hide" element={<Hide />} />
+                <Route path="reveal" element={<Reveal />} />
               </Route>
               <Route element={<Protected />}>
                 <Route path="desk" element={<Desk />} />
-                <Route path="hide" element={<Hide />} />
-                <Route path="reveal" element={<Reveal />} />
                 <Route path="burn" element={<Burn />} />
                 <Route path="account" element={<Account />} />
               </Route>
