@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { api } from '../lib/api';
-import { decryptNote, isEncrypted } from '../lib/noteCrypto';
+import { decryptNote, isEncrypted, hasValidNoteKey } from '../lib/noteCrypto';
 import { Logo, ThemeSwitch, Stamp, Tag, Redact, CopyButton, useTitle } from '../components/ui';
 
 export default function NoteView() {
@@ -17,6 +17,10 @@ export default function NoteView() {
   useEffect(() => { if (state === 'open') { const t = setTimeout(() => setLift(true), 250); return () => clearTimeout(t); } return undefined; }, [state]);
 
   const open = async () => {
+       if (!hasValidNoteKey(key)) {
+      setState('badkey');
+      return;
+    }
     setState('loading');
     try {
       const { data } = await api.get(`/get-note/${encodeURIComponent(id)}`);
@@ -61,7 +65,7 @@ export default function NoteView() {
           ) : state === 'error' ? (
             <>
               <Stamp tone="danger">Can’t reach the server</Stamp>
-              <p className="muted">The note is still safe and unread. Try again in a moment.</p>
+              <p className="muted">The connection failed, so we could not confirm whether the note was opened or destroyed. Please check before trying again.</p>
               <button type="button" className="btn" onClick={open}>Try again</button>
             </>
           ) : (
